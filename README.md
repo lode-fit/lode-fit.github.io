@@ -1,1 +1,3 @@
-# lode-fit.github.io
+# LODE
+
+App de entrenamiento y nutrición.

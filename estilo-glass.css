@@ -1,0 +1,1340 @@
+/* ==========================================================================
+   LODE · Estilo Liquid Glass + botones gota de agua
+   Componentes reutilizables (clases) y tokens compartidos. Se aplica solo a
+   las partes que no tienen un diseño propio. NO toca: Inicio, fondo animado,
+   barra de pestañas, panel lateral, tarjeta de perfil (con Perfil público /
+   Editar perfil), tarjeta de rango, gemas, perfil público a pantalla completa
+   y las tarjetas de Progreso diseñadas a mano.
+   Para ajustar el aspecto, cambia los tokens de :root.
+   ========================================================================== */
+:root {
+  /* vidrio */
+  --g-fondo: rgba(30, 32, 48, .22);              /* tinte del vidrio (15–25 % de opacidad) */
+  --g-brillo: rgba(255, 255, 255, .09);          /* luz suave de arriba hacia abajo */
+  --g-blur: 24px;                                /* desenfoque del fondo */
+  --g-sat: 160%;                                 /* saturación de lo que se ve detrás */
+  --g-borde: rgba(255, 255, 255, .2);            /* borde fino */
+  --g-canto: rgba(255, 255, 255, .38);           /* brillo del canto superior */
+  --g-sombra: 0 18px 40px -10px rgba(0, 0, 0, .55), 0 4px 12px rgba(0, 0, 0, .3);
+  --g-radio: 26px;
+  --g-respaldo: rgba(22, 24, 36, .78);           /* sin desenfoque disponible */
+  /* pastel iridiscente */
+  --g-lavanda: 185, 166, 255; --g-violeta: 139, 108, 255; --g-menta: 111, 231, 208; --g-durazno: 255, 181, 154;
+  /* campos */
+  --g-campo: rgba(255, 255, 255, .13); --g-campo-borde: rgba(255, 255, 255, .26); --g-foco: 160, 130, 255;
+  /* gota de agua */
+  --d-cuerpo-1: rgba(96, 108, 140, .55); --d-cuerpo-2: rgba(18, 22, 34, .88);
+  --d-refraccion: 150, 195, 255; --d-borde: rgba(205, 218, 255, .38);
+  --d-activo: 40, 150, 255; --d-activo-txt: #7fe3ff;
+  --d-fuente: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Nunito", system-ui, sans-serif;
+}
+
+/* ---------- GlassCard: tarjetas, paneles y contenedores ---------- */
+body :is(#vistaEntrenar, #hojaRut, #vistaNutri, #editarPerfil) :is(.panel, .caja, .rutina, .reg, .vacio, .banner, .sesion),
+body #vistaProgreso :is(.caja.ia, .caja.pr-caja, .vacio),
+body #vistaPerfil :is(.caja, .avisos, .vacio),
+body .glass-card {
+  background: linear-gradient(180deg, var(--g-brillo), rgba(255, 255, 255, .02) 60%), var(--g-fondo) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) !important; backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) !important;
+  border: 1px solid var(--g-borde) !important; border-radius: var(--g-radio) !important;
+  box-shadow: inset 0 1px 0 var(--g-canto), inset 0 0 0 1px rgba(255, 255, 255, .03), inset 0 -18px 30px -24px rgba(var(--g-lavanda), .35), var(--g-sombra) !important;
+}
+/* sin el aro giratorio ni el hilo de luz anteriores: el vidrio lleva solo su canto */
+body :is(#vistaEntrenar, #hojaRut, #vistaNutri, #editarPerfil) :is(.panel, .caja, .rutina)::before,
+body #vistaProgreso :is(.caja.ia, .caja.pr-caja)::before,
+body #vistaPerfil .caja::before { display: none !important; }
+body #vistaPerfil .avisos { padding: 18px 16px; margin-bottom: 14px; }
+/* tarjetas destacadas: degradado pastel iridiscente (resumen del entreno y sugerencias) */
+body :is(#vivoResumen, #vistaNutri .caja.ia, #vistaProgreso .caja.ia),
+body .glass-card.destacada {
+  background:
+    radial-gradient(80% 90% at 0% 0%, rgba(var(--g-lavanda), .26), transparent 60%),
+    radial-gradient(70% 80% at 100% 20%, rgba(var(--g-menta), .2), transparent 60%),
+    radial-gradient(80% 90% at 85% 110%, rgba(var(--g-durazno), .2), transparent 60%),
+    radial-gradient(60% 70% at 20% 100%, rgba(var(--g-violeta), .24), transparent 65%),
+    var(--g-fondo) !important;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body :is(#vistaEntrenar, #hojaRut, #vistaNutri, #editarPerfil) :is(.panel, .caja, .rutina, .reg, .vacio, .banner, .sesion),
+  body #vistaProgreso :is(.caja.ia, .caja.pr-caja, .vacio), body #vistaPerfil :is(.caja, .avisos, .vacio), body .glass-card { background-color: var(--g-respaldo) !important; }
+}
+/* listas largas: los elementos de dentro no llevan desenfoque propio (rendimiento) */
+body :is(.rutina, .reg, .caja, .hoja-caja) :is(.rutina, .reg, .caja, .rev-item, .vista-previa, .comida, .msg, li) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body :is(#vistaEntrenar, #hojaRut, #vistaNutri, #editarPerfil, #vistaPerfil, .hoja) :is(.rev-item, .vista-previa, .comida, .msg) {
+  background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .12) !important; border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16) !important;
+}
+
+/* ---------- Hojas, diálogos, mensajes flotantes y pantalla Editar perfil ---------- */
+body .hoja:not(.viendo-perfil) { background: rgba(4, 5, 12, .42); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+body .hoja:not(.viendo-perfil) .hoja-caja {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03) 40%), rgba(26, 28, 42, .5) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(170%) !important; backdrop-filter: blur(30px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, .22) !important; border-bottom: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 -24px 60px rgba(0, 0, 0, .55) !important;
+}
+body #dialogo .dialogo-caja { border-radius: 30px !important; border-bottom: 1px solid rgba(255, 255, 255, .22) !important; }
+body .hoja .hoja-item { background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08) !important; border-radius: 16px !important; margin-bottom: 6px; }
+body .hoja .hoja-item:hover, body .hoja .hoja-item:focus-visible { background: rgba(var(--g-lavanda), .12) !important; }
+body .hoja .com-item { background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .12) !important; border-radius: 20px !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16) !important; }
+body #editarPerfil.ep-pantalla { background: radial-gradient(70% 40% at 15% 0%, rgba(var(--g-violeta), .16), transparent 70%), radial-gradient(60% 40% at 100% 30%, rgba(var(--g-menta), .1), transparent 70%), #05060c; }
+body #editarPerfil .ep-cab { background: rgba(14, 15, 26, .55) !important; -webkit-backdrop-filter: blur(24px) saturate(160%) !important; backdrop-filter: blur(24px) saturate(160%) !important; border-bottom: 1px solid rgba(255, 255, 255, .12) !important; }
+body .lode-toast {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05)), rgba(30, 32, 50, .45) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important; backdrop-filter: blur(24px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, .26) !important; border-radius: 999px !important; color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 14px 34px rgba(0, 0, 0, .5), 0 0 0 1px rgba(var(--g-lavanda), .12) !important;
+}
+body #avisoNube { background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .16); border-radius: 18px !important; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+
+/* ---------- Plegables (copias, mejores marcas, registro): cabecera de vidrio ---------- */
+body :is(#vistaEntrenar, #vistaProgreso, #vistaPerfil, #vistaNutri) details.copias > summary,
+body .glass-plegable > summary {
+  border-radius: 999px; padding: 10px 16px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 6px 16px rgba(0, 0, 0, .3); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+
+/* ---------- GlassInput: campos de texto, búsqueda y selectores ---------- */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo) :is(input[type=text], input[type=search], input[type=time], input[type=password], input[type=email], input:not([type]), select, textarea):not(#comPerfil *),
+body .glass-input {
+  background-color: var(--g-campo) !important; color: #fff !important;
+  border: 1px solid var(--g-campo-borde) !important; border-radius: 999px !important;
+  padding-left: 16px; padding-right: 16px; min-height: 46px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(0, 0, 0, .2), 0 6px 16px -8px rgba(0, 0, 0, .5) !important;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo) textarea { border-radius: 22px !important; padding-top: 12px; }
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo) input[type=number] {
+  background-color: rgba(255, 255, 255, .11) !important; border: 1px solid var(--g-campo-borde) !important; border-radius: 16px !important; color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24) !important;
+}
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo) :is(input, select, textarea)::placeholder { color: rgba(255, 255, 255, .5); }
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo) :is(input, select, textarea):not([type=checkbox]):not([type=radio]):focus {
+  border-color: rgba(var(--g-foco), .85) !important; background-color: rgba(255, 255, 255, .17) !important;
+  box-shadow: 0 0 0 3px rgba(var(--g-foco), .22), 0 0 18px rgba(var(--g-foco), .3), inset 0 1px 0 rgba(255, 255, 255, .3) !important; outline: none;
+}
+/* selectores con flecha a la derecha */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo) select:not(#comPerfil *) {
+  -webkit-appearance: none; appearance: none; padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23ffffff' stroke-opacity='.85' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 16px center !important; background-size: 13px 9px !important;
+}
+/* búsqueda con lupa a la derecha */
+body :is(#comBuscar, input[type=search]),
+body .glass-input.busqueda {
+  padding-right: 44px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='%23ffffff' stroke-opacity='.85' stroke-width='2'/%3E%3Cpath d='M15.5 15.5L20 20' stroke='%23ffffff' stroke-opacity='.85' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 16px center !important; background-size: 18px 18px !important;
+}
+body :is(#comBuscar, input[type=search])::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+/* ---------- GlassTabs: selectores segmentados, periodos y filtros ---------- */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja) :is(.chips, .unidad-sel),
+body .glass-tabs {
+  background: rgba(255, 255, 255, .07) !important; border: 1px solid rgba(255, 255, 255, .16) !important; border-radius: 999px !important;
+  padding: 4px; gap: 4px; -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 8px 20px -10px rgba(0, 0, 0, .6) !important; overflow: hidden;
+}
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja) .chips span,
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja) .unidad-sel button {
+  border: 0 !important; border-radius: 999px !important; background: transparent; color: rgba(255, 255, 255, .72); position: relative;
+  transition: background .25s, color .25s, box-shadow .25s;
+}
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja) .chips input:checked + span,
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja) .unidad-sel button[aria-pressed="true"],
+body .glass-tabs .activo {
+  background: rgba(255, 255, 255, .22) !important; color: #fff !important; text-shadow: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgb(var(--g-violeta)), 0 4px 12px rgba(0, 0, 0, .3) !important;
+}
+/* chips de filtros (catálogo, días, músculos) */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja) .chips-ej button {
+  border-radius: 999px !important; border: 1px solid rgba(255, 255, 255, .16) !important; background: rgba(255, 255, 255, .07) !important; color: rgba(255, 255, 255, .85) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2) !important; min-height: 38px;
+}
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja) .chips-ej button.activo {
+  background: rgba(255, 255, 255, .22) !important; color: #fff !important; border-color: rgba(var(--g-lavanda), .7) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgb(var(--g-violeta)), 0 0 14px -4px rgba(var(--g-violeta), .8) !important;
+}
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja) .chips-ej button.activo b { color: #d6ccff !important; }
+
+/* ---------- Toggles y casillas: vidrio con acento violeta y borde iridiscente ---------- */
+body .pp-sw span, body .glass-toggle {
+  background: rgba(255, 255, 255, .1) !important; border: 1px solid transparent !important;
+  background-image: linear-gradient(rgba(30, 32, 48, .55), rgba(30, 32, 48, .55)), conic-gradient(from 200deg, rgb(var(--g-lavanda)), rgb(var(--g-menta)), rgb(var(--g-durazno)), rgb(var(--g-violeta)), rgb(var(--g-lavanda))) !important;
+  background-origin: border-box !important; background-clip: padding-box, border-box !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .4), 0 4px 12px -4px rgba(0, 0, 0, .5) !important;
+}
+body .pp-sw input:checked + span {
+  background-image: linear-gradient(90deg, rgba(var(--g-violeta), .75), rgba(var(--g-lavanda), .6)), conic-gradient(from 200deg, rgb(var(--g-lavanda)), rgb(var(--g-menta)), rgb(var(--g-durazno)), rgb(var(--g-violeta)), rgb(var(--g-lavanda))) !important;
+  box-shadow: 0 0 16px -2px rgba(var(--g-violeta), .7), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+}
+body .pp-sw span::before, body .pp-sw span::after { box-shadow: 0 2px 6px rgba(0, 0, 0, .45), inset 0 1px 0 #fff; }
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo) input[type=checkbox]:not(.pp-sw input):not([switch]):not(#comPerfil *) {
+  -webkit-appearance: none; appearance: none; width: 22px; height: 22px; min-height: 0; flex: none; margin: 0 8px 0 0; vertical-align: middle; border-radius: 7px; cursor: pointer;
+  border: 1.5px solid transparent; background: linear-gradient(rgba(30, 32, 48, .7), rgba(30, 32, 48, .7)) padding-box, conic-gradient(from 200deg, rgb(var(--g-lavanda)), rgb(var(--g-menta)), rgb(var(--g-durazno)), rgb(var(--g-violeta)), rgb(var(--g-lavanda))) border-box;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5);
+}
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo) input[type=checkbox]:not(.pp-sw input):not([switch]):not(#comPerfil *):checked {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat padding-box,
+    linear-gradient(135deg, rgb(var(--g-violeta)), rgb(var(--g-lavanda))) padding-box, conic-gradient(from 200deg, rgb(var(--g-lavanda)), rgb(var(--g-menta)), rgb(var(--g-durazno)), rgb(var(--g-violeta)), rgb(var(--g-lavanda))) border-box;
+  box-shadow: 0 0 12px -2px rgba(var(--g-violeta), .8);
+}
+
+/* ---------- DropButton: botones tipo gota de agua ---------- */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos)
+  :is(.btn-anotar, .btn-sec, .btn-borrar, .mini, .stepper button, .rev-quitar, .rev-paso, .semana button, label.btn-sec):not(#comPerfil *):not(.pf-btns *):not(.pf-fondo-ctl *),
+body .gota {
+  --d-c: var(--d-refraccion);
+  position: relative; overflow: hidden; isolation: isolate; border: 0 !important; border-radius: 999px !important;
+  min-height: 44px; color: #fff !important; text-transform: none !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .55) !important;
+  font-family: var(--d-fuente) !important; font-weight: 600 !important; letter-spacing: .01em !important;
+  background:
+    radial-gradient(70% 55% at 50% 108%, rgba(var(--d-c), .42), transparent 70%),
+    radial-gradient(120% 120% at 50% 0%, var(--d-cuerpo-1), var(--d-cuerpo-2) 72%) !important;
+  box-shadow:
+    inset 0 0 0 1px var(--d-borde), inset 0 -6px 14px -6px rgba(var(--d-c), .55), inset 0 8px 14px -10px rgba(255, 255, 255, .35),
+    0 0 10px -2px rgba(var(--d-c), .18), 0 10px 18px -6px rgba(0, 0, 0, .65), 0 3px 6px rgba(0, 0, 0, .35) !important;
+  transition: transform .5s cubic-bezier(.3, 1.6, .5, 1), box-shadow .3s ease, color .3s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+/* reflejo especular arriba */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos)
+  :is(.btn-anotar, .btn-sec, .btn-borrar, .mini, .stepper button, .rev-quitar, .rev-paso, .semana button, label.btn-sec):not(#comPerfil *):not(.pf-btns *):not(.pf-fondo-ctl *)::before,
+body .gota::before {
+  content: '' !important; display: block !important; position: absolute !important; z-index: -1; pointer-events: none;
+  left: 14%; right: 14%; top: 5%; height: 42%; width: auto; border-radius: 999px; inset-inline: 14%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .1) 70%, rgba(255, 255, 255, 0)) !important;
+  box-shadow: none !important; opacity: .9; transform-origin: 50% 0; transition: transform .5s cubic-bezier(.3, 1.6, .5, 1), opacity .3s;
+}
+/* brillo de refracción abajo por dentro */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos)
+  :is(.btn-anotar, .btn-sec, .btn-borrar, .mini, .stepper button, .rev-quitar, .rev-paso, .semana button, label.btn-sec):not(#comPerfil *):not(.pf-btns *):not(.pf-fondo-ctl *)::after,
+body .gota::after {
+  content: '' !important; position: absolute !important; z-index: -1; pointer-events: none; inset: auto 22% 6% 22% !important;
+  height: 26%; border-radius: 999px; opacity: .9 !important; animation: none !important; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(var(--d-c), .65), rgba(var(--d-c), 0)) !important; filter: blur(3px);
+}
+/* al presionar: se hunde y el reflejo se deforma; al soltar vuelve con resorte */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos)
+  :is(.btn-anotar, .btn-sec, .btn-borrar, .mini, .stepper button, .rev-quitar, .rev-paso, .semana button, label.btn-sec):not(#comPerfil *):not(.pf-btns *):not(.pf-fondo-ctl *):active,
+body .gota:active {
+  transform: scale(.95) !important; transition: transform .1s ease-out, box-shadow .1s !important;
+}
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos)
+  :is(.btn-anotar, .btn-sec, .btn-borrar, .mini, .stepper button, .rev-quitar, .rev-paso, .semana button, label.btn-sec):not(#comPerfil *):not(.pf-btns *):not(.pf-fondo-ctl *):active::before,
+body .gota:active::before { transform: translateY(8%) scale(1.12, .8); opacity: .75; transition: transform .1s ease-out, opacity .1s; }
+/* estado activo/seleccionado: glow azul eléctrico y texto cian (como «about») */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo)
+  :is(.semana button.e, .mini.activo, .btn-sec.activo, .btn-sec[aria-pressed="true"]),
+body .gota.activo, body .gota[aria-pressed="true"] {
+  --d-c: var(--d-activo); color: var(--d-activo-txt) !important; text-shadow: 0 0 8px rgba(var(--d-activo), .9) !important;
+  background:
+    radial-gradient(70% 60% at 50% 105%, rgba(110, 200, 255, .75), transparent 70%),
+    radial-gradient(120% 120% at 50% 0%, rgba(70, 90, 210, .85), rgba(14, 22, 70, .95) 72%) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(150, 200, 255, .7), inset 0 0 14px rgba(var(--d-activo), .75), inset 0 -8px 14px -6px rgba(140, 210, 255, .8),
+    0 0 18px rgba(var(--d-activo), .75), 0 0 36px rgba(var(--d-activo), .35), 0 10px 18px -6px rgba(0, 0, 0, .6) !important;
+}
+/* matices por tipo: verde = acción principal, rojo = borrar (el efecto de gota se mantiene) */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos) :is(.btn-anotar, .btn-sec.acid):not(#comPerfil *),
+body .gota.principal { --d-c: 110, 235, 200; }
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos) .btn-borrar:not(#comPerfil *),
+body .gota.peligro { --d-c: 255, 110, 100; color: #ffd0cb !important; }
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos) :is(.btn-anotar, .btn-sec, .btn-borrar, label.btn-sec):not(#comPerfil *) { padding-left: 20px; padding-right: 20px; }
+/* texto corto o ícono: gota redonda */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo) :is(.mini, .stepper button, .rev-quitar):not(#comPerfil *),
+body .gota.redonda { border-radius: 50% !important; aspect-ratio: 1; min-width: 44px; min-height: 44px; padding: 0 !important; display: inline-grid; place-items: center; }
+body .gota:disabled, body :is(.btn-anotar, .btn-sec, .btn-borrar):disabled { opacity: .55; filter: saturate(.6); }
+:is(.btn-anotar, .btn-sec, .btn-borrar, .mini, .gota):focus-visible { outline: 2px solid rgba(var(--d-activo), .9) !important; outline-offset: 3px; }
+
+/* ---------- Movimiento reducido: sin resortes ni reflejos animados ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body .gota, body .gota::before,
+  body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos) :is(.btn-anotar, .btn-sec, .btn-borrar, .mini, .stepper button, .rev-quitar, .rev-paso, .semana button),
+  body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos) :is(.btn-anotar, .btn-sec, .btn-borrar, .mini, .stepper button, .rev-quitar, .rev-paso, .semana button)::before { transition: none !important; }
+}
+
+/* ---------- Ajustes finos ---------- */
+/* reflejo especular más suave, como luz sobre una gota */
+body :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos) :is(.btn-anotar, .btn-sec, .btn-borrar, .mini, .stepper button, .rev-quitar, .rev-paso, .semana button, label.btn-sec):not(#comPerfil *):not(.pf-btns *):not(.pf-fondo-ctl *)::before,
+body .gota::before {
+  top: 3% !important; height: 50% !important; left: 10% !important; right: 10% !important;
+  background: radial-gradient(50% 100% at 50% 0%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .16) 55%, rgba(255, 255, 255, 0) 78%) !important;
+}
+/* estados con más prioridad que el estilo base de la gota */
+html body:not(#_):not(#__) :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo) :is(.semana button.e, .mini.activo, .btn-sec.activo, .btn-sec[aria-pressed="true"]),
+html body:not(#_):not(#__) .gota:is(.activo, [aria-pressed="true"]) {
+  --d-c: var(--d-activo); color: var(--d-activo-txt) !important; text-shadow: 0 0 8px rgba(var(--d-activo), .9) !important;
+  background: radial-gradient(70% 60% at 50% 105%, rgba(110, 200, 255, .75), transparent 70%), radial-gradient(120% 120% at 50% 0%, rgba(70, 90, 210, .85), rgba(14, 22, 70, .95) 72%) !important;
+  box-shadow: inset 0 0 0 1px rgba(150, 200, 255, .7), inset 0 0 14px rgba(var(--d-activo), .75), inset 0 -8px 14px -6px rgba(140, 210, 255, .8),
+    0 0 16px rgba(var(--d-activo), .7), 0 0 30px rgba(var(--d-activo), .3), 0 10px 18px -6px rgba(0, 0, 0, .6) !important;
+}
+html body:not(#_):not(#__) :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos) :is(.btn-anotar, .btn-sec.acid):not(#comPerfil *),
+html body:not(#_):not(#__) .gota.principal { --d-c: 110, 235, 200; }
+html body:not(#_):not(#__) :is(#vistaEntrenar, #hojaRut, #vistaProgreso, #vistaPerfil, #editarPerfil, #vistaNutri, .hoja, .festejo, .pregunta-avisos) .btn-borrar:not(#comPerfil *),
+html body:not(#_):not(#__) .gota.peligro { --d-c: 255, 110, 100; color: #ffd0cb !important; }
+html body:not(#_):not(#__) .semana button.hoy { outline: 1.5px solid rgba(var(--g-lavanda), .8) !important; outline-offset: 3px; }
+/* días de «Mi semana»: gota vertical, que quepa la palabra */
+html body:not(#_):not(#__) .semana button { border-radius: 999px !important; padding: 10px 1px 8px !important; min-height: 76px; }
+html body:not(#_):not(#__) .semana button small { font-size: .46rem !important; letter-spacing: 0 !important; }
+/* cronómetro del entreno en vivo: gotas redondas que caben en la barra */
+html body:not(#_):not(#__) .crono-btns :is(.mini, button) { width: 40px !important; height: 40px !important; min-width: 0 !important; min-height: 0 !important; font-size: .7rem !important; }
+html body:not(#_):not(#__) .crono-btns { gap: 5px; }
+/* barra del entreno en vivo: vidrio */
+html body:not(#_):not(#__) #vistaEntrenar .barra-sesion {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)), rgba(26, 28, 44, .4) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important; backdrop-filter: blur(24px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, .22) !important; border-radius: 28px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 14px 30px rgba(0, 0, 0, .5) !important;
+}
+html body:not(#_):not(#__) #btnVivoTerminar { padding: 0 14px !important; min-height: 40px; height: 40px; }
+/* campo @usuario: la píldora es el contenedor, el campo de dentro va sin fondo */
+html body:not(#_):not(#__) .pp-arroba { border: 1px solid var(--g-campo-borde) !important; border-radius: 999px !important; background: var(--g-campo) !important; padding: 0 16px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 16px -8px rgba(0, 0, 0, .5) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html body:not(#_):not(#__) .pp-arroba:focus-within { border-color: rgba(var(--g-foco), .85) !important; box-shadow: 0 0 0 3px rgba(var(--g-foco), .22), 0 0 18px rgba(var(--g-foco), .3) !important; }
+html body:not(#_):not(#__) .pp-arroba span { color: #d6ccff !important; }
+html body:not(#_):not(#__) .pp-arroba input { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; min-height: 44px; padding-left: 4px !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- Registro de entrenos: la gota ✕ de borrar va siempre en la misma columna, a la derecha ---------- */
+html body:not(#_):not(#__) .sesion .serie-linea { position: relative; flex-wrap: nowrap; padding-right: 38px; min-height: 34px; }
+html body:not(#_):not(#__) .sesion .serie-linea > span:first-child { flex: none; }
+html body:not(#_):not(#__) .sesion .serie-linea .der { flex-wrap: nowrap; gap: 6px; min-width: 0; }
+html body:not(#_):not(#__) .sesion .serie-linea .der b { white-space: nowrap; }
+html body:not(#_):not(#__) .sesion .serie-linea .pr { letter-spacing: .06em; padding: 4px 7px 3px; white-space: nowrap; }
+html body:not(#_):not(#__) .sesion .serie-linea .mini.del { position: absolute; right: 0; top: 50%; translate: 0 -50%; margin: 0;
+  width: 30px !important; height: 30px !important; min-width: 0 !important; min-height: 0 !important; font-size: .68rem !important; }
+
+/* ---------- v124 · Recuadros hechos con código: cristal casi transparente para que se vea el cilindro de luz detrás ----------
+   (desenfoque bajo: las cuerdas se distinguen a través del vidrio; no afecta a los recuadros con video o imagen de Drive) */
+html body:not(#_):not(#__) :is(#vistaEntrenar .rutina, #vistaProgreso section.caja:not(.frec-caja):not(.vol-caja):not(.mapa-caja):not(.sem-caja), #vistaProgreso details.caja,
+  #vistaPerfil :is(section.caja, details.caja, .avisos), #vistaNutri :is(section.panel, section.caja)) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .015) 45%, rgba(160, 190, 255, .03)), rgba(16, 18, 32, .14) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(160%) brightness(1.05) !important; backdrop-filter: blur(3px) saturate(160%) brightness(1.05) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 -1px 0 rgba(150, 190, 255, .12),
+    inset 0 0 26px rgba(255, 255, 255, .03), 0 12px 28px rgba(0, 0, 0, .32) !important;
+}
+/* las sesiones del registro ya van dentro de un cristal: solo un velo, sin segundo desenfoque */
+html body:not(#_):not(#__) #vistaPerfil article.sesion {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015)) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), inset 0 1px 0 rgba(255, 255, 255, .22) !important;
+}
+html body:not(#_):not(#__) #vistaProgreso .caja.mapa-caja { background:
+    radial-gradient(90% 45% at 50% 108%, rgba(46, 224, 138, .16), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .015) 35%, rgba(0, 0, 0, .12) 100%), rgba(14, 16, 28, .14);
+  -webkit-backdrop-filter: blur(3px) saturate(170%); backdrop-filter: blur(3px) saturate(170%); }
+html body:not(#_):not(#__) #vistaProgreso .ola { background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .01) 40%), rgba(6, 8, 16, .16);
+  -webkit-backdrop-filter: blur(3px) saturate(140%); backdrop-filter: blur(3px) saturate(140%); }
+
+/* ---------- v124 · Barra de pestañas: aún más transparente ---------- */
+html body:not(#_):not(#__) .tabs {
+  background: radial-gradient(120% 140% at 50% 140%, rgba(255, 255, 255, .05), transparent 55%),
+    linear-gradient(180deg, rgba(80, 84, 96, .09), rgba(30, 32, 40, .1) 55%, rgba(16, 16, 22, .16));
+  -webkit-backdrop-filter: blur(7px) saturate(190%) brightness(1.1); backdrop-filter: blur(7px) saturate(190%) brightness(1.1);
+}
+
+/* ---------- v124 · Inicio: títulos «Esta semana · Racha · Último entreno» en letra de cristal líquido azul ---------- */
+html body:not(#_):not(#__) .metal-tit {
+  font: 700 clamp(12px, 3.6vw, 17px)/1.15 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif; letter-spacing: .01em;
+  color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: .5px rgba(190, 230, 255, .55); paint-order: normal;
+  background: linear-gradient(100deg, #e6f5ff 0%, #7fd0ff 13%, #2b8cff 26%, #ffffff 36%, #4db6ff 48%, #c4e9ff 58%, #1f74e6 70%, #8fd8ff 82%, #ffffff 92%, #5ab8ff 100%) 0 0 / 240% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  text-shadow: none; filter: drop-shadow(0 0 1px rgba(200, 235, 255, .5)) drop-shadow(0 0 8px rgba(47, 168, 255, .45)) drop-shadow(0 2px 2px rgba(0, 0, 0, .85));
+  animation: nombreLiquido 7s ease-in-out infinite alternate;
+}
+.metal-item:nth-child(2) .metal-tit { animation-delay: -2.3s !important; }
+.metal-item:nth-child(3) .metal-tit { animation-delay: -4.6s !important; }
+@media (prefers-reduced-motion: reduce) { html body:not(#_):not(#__) .metal-tit { animation: none; } }
+
+/* ---------- v124 · Festejo de récord con la gema nueva (plata = peso, oro = reps, diamante = doble) ----------
+   la gema sube desde un pozo de luz con un destello, rebota y queda flotando; el halo toma el color de la gema */
+html body:not(#_):not(#__) .festejo-insignia { position: relative; width: 190px; height: 196px; filter: none;
+  animation: fsGemaEntra 1.15s cubic-bezier(.2, 1.25, .35, 1) both, fsGemaFlota 3.6s ease-in-out 1.15s infinite; }
+html body:not(#_):not(#__) .festejo-insignia .gema { position: relative; z-index: 1; display: block; width: auto; height: 100%; margin: 0 auto;
+  filter: drop-shadow(0 0 14px var(--fs-c, #fff)) drop-shadow(0 0 34px color-mix(in srgb, var(--fs-c, #fff) 45%, transparent)); }
+html body:not(#_):not(#__) .festejo-insignia::before { /* pozo de luz bajo la gema */
+  content: ''; position: absolute; left: 50%; bottom: -26px; width: 210px; height: 46px; margin-left: -105px; border-radius: 50%; z-index: 0; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fs-c, #fff) 85%, #fff), color-mix(in srgb, var(--fs-c, #fff) 35%, transparent) 45%, transparent);
+  filter: blur(4px); animation: fsPozo 1.15s ease-out both, fsPozoLatido 3.6s ease-in-out 1.15s infinite; }
+html body:not(#_):not(#__) .festejo-insignia::after { /* aro de luz que estalla al aparecer */
+  content: ''; position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; z-index: 2; pointer-events: none;
+  border: 2px solid var(--fs-c, #fff); box-shadow: 0 0 18px var(--fs-c, #fff), inset 0 0 18px var(--fs-c, #fff); opacity: 0;
+  animation: fsAro 1s cubic-bezier(.15, .7, .3, 1) .38s both; }
+html body:not(#_):not(#__) .festejo-rayos { top: 98px; opacity: .2; }
+@keyframes fsGemaEntra {
+  0% { opacity: 0; transform: translateY(70px) scale(.3); filter: brightness(3.2) blur(8px); }
+  45% { opacity: 1; transform: translateY(-12px) scale(1.12); filter: brightness(1.9) blur(0); }
+  68% { transform: translateY(3px) scale(.97); filter: brightness(1.15); }
+  100% { transform: none; filter: none; }
+}
+@keyframes fsGemaFlota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes fsPozo { from { opacity: 0; transform: scale(.2, .5); } 40% { opacity: 1; transform: scale(1.15, 1.2); } to { opacity: .8; transform: none; } }
+@keyframes fsPozoLatido { 0%, 100% { opacity: .8; transform: scale(1); } 50% { opacity: .55; transform: scale(.88); } }
+@keyframes fsAro { from { opacity: .95; transform: scale(.4); } to { opacity: 0; transform: scale(2.6); } }
+@media (prefers-reduced-motion: reduce) { html body:not(#_):not(#__) .festejo-insignia, html body:not(#_):not(#__) .festejo-insignia::before, html body:not(#_):not(#__) .festejo-insignia::after { animation: none; } }
+
+/* ---------- v124 · Panel del creador: actividad de la app ---------- */
+#hojaAdmin .hoja-caja.adm { position: relative; width: min(100%, 620px); max-height: 94vh; }
+#hojaAdmin .adm-nota { margin: 0 0 12px; }
+.adm-filtro, .adm-ver { display: flex; gap: 8px; margin: 0 0 14px; }
+.adm-filtro button, .adm-ver button { flex: 1; min-height: 38px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .05); color: #d8e2f0;
+  font: 600 .82rem -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; cursor: pointer; }
+.adm-filtro button.activo, .adm-ver button.activo { color: #7fe3ff; border-color: rgba(120, 200, 255, .7); background: rgba(40, 150, 255, .18); box-shadow: 0 0 14px rgba(40, 150, 255, .35); }
+.adm-ver button { min-height: 34px; font-size: .76rem; }
+.adm-aviso-real { margin: -4px 0 14px; font-size: .78rem; line-height: 1.4; color: #aab6c8; }
+.adm-clave { display: grid; gap: 10px; margin: 6px 0 14px; }
+#admCuerpo > .btn-sec { display: block; margin: 18px auto 4px; }
+.adm-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 0 12px; }
+.adm-kpi, .adm-graf { border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.adm-kpi { padding: 12px 14px; display: grid; gap: 2px; }
+.adm-kpi span { font: 600 .66rem -apple-system, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #9fb0c8; }
+.adm-kpi b { font: 300 1.9rem/1.1 'Montserrat Lode', -apple-system, system-ui, sans-serif; color: #f4f8ff; font-variant-numeric: tabular-nums; }
+.adm-kpi small { font-size: .72rem; color: #8d9bb0; }
+.adm-graf { padding: 14px 14px 12px; margin: 0 0 12px; }
+.adm-graf h4 { margin: 0; font: 600 .95rem -apple-system, system-ui, sans-serif; color: #f2f5fa; }
+.adm-sub { margin: 2px 0 8px; font-size: .74rem; color: #8d9bb0; }
+.adm-resumen p { margin: 8px 0 0; font-size: .9rem; line-height: 1.45; color: #dfe7f3; }
+.adm-svg { display: block; width: 100%; height: auto; margin-top: 6px; overflow: visible; }
+.adm-svg .adm-barra { fill: #3aa6ff; }
+.adm-svg .adm-hit:hover .adm-barra, .adm-svg .adm-hit:active .adm-barra { fill: #7fc8ff; }
+.adm-svg .adm-rej { stroke: rgba(255, 255, 255, .08); stroke-width: 1; }
+.adm-svg .adm-base { stroke: rgba(255, 255, 255, .28); stroke-width: 1; }
+.adm-svg .adm-eje { fill: #8d9bb0; font: 500 9px -apple-system, system-ui, sans-serif; }
+.adm-lista { display: grid; gap: 10px; margin-top: 8px; }
+.adm-fila-cab { display: flex; justify-content: space-between; gap: 10px; font-size: .84rem; color: #dfe7f3; }
+.adm-fila-cab b { font-variant-numeric: tabular-nums; color: #f4f8ff; }
+.adm-riel { height: 8px; margin-top: 4px; border-radius: 4px; background: rgba(255, 255, 255, .06); overflow: hidden; }
+.adm-riel i { display: block; height: 100%; border-radius: 4px; background: #3aa6ff; }
+.adm-fila small { font-size: .7rem; color: #8d9bb0; }
+.adm-rep { padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+.adm-rep-cab { display: flex; align-items: center; gap: 10px; }
+.adm-rep-av { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center; background: rgba(255, 255, 255, .08); font-size: .8rem; }
+.adm-rep-av img { width: 100%; height: 100%; object-fit: cover; }
+.adm-rep-quien { flex: 1; min-width: 0; display: grid; }
+.adm-rep-quien strong { font-size: .9rem; color: #f4f8ff; overflow: hidden; text-overflow: ellipsis; }
+.adm-rep-quien small { font-size: .72rem; color: #8d9bb0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-rep .adm-sub { margin: 6px 0 0 46px; }
+.adm-rep-acc { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0 46px; }
+.adm-rep-acc button { min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .05); color: #d8e2f0; font: 600 .8rem -apple-system, system-ui, sans-serif; cursor: pointer; }
+.adm-rep-acc button.si { color: #2ee08a; border-color: rgba(46, 224, 138, .5); }
+.adm-rep-acc button.mal { color: #ff4a3d; border-color: rgba(255, 74, 61, .5); }
+.adm-rep-acc button:disabled { opacity: .45; }
+.adm-tabla-caja { overflow-x: auto; margin-top: 6px; -webkit-overflow-scrolling: touch; }
+.adm-tabla { width: 100%; border-collapse: collapse; font-size: .76rem; color: #dfe7f3; white-space: nowrap; }
+.adm-tabla th { text-align: left; font-weight: 600; color: #9fb0c8; padding: 6px 8px; border-bottom: 1px solid rgba(255, 255, 255, .16); }
+.adm-tabla td { padding: 7px 8px; border-bottom: 1px solid rgba(255, 255, 255, .06); font-variant-numeric: tabular-nums; }
+.adm-tip { position: absolute; z-index: 5; padding: 6px 10px; border-radius: 10px; pointer-events: none; white-space: nowrap;
+  background: rgba(10, 14, 26, .92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 6px 16px rgba(0, 0, 0, .5); color: #f4f8ff; font: 600 .78rem -apple-system, system-ui, sans-serif; }
+.uso-sw { display: flex; align-items: center; gap: 4px; font-size: .9rem; cursor: pointer; }
+/* el 4.º botón del lateral entra un poco después que los demás */
+.lat.abierto .lat-b:nth-child(4) { transition-delay: .15s; }
+
+/* ---------- v125 · Seguidores: la cifra se puede tocar y abre la lista ---------- */
+.vt-stat-btn { cursor: pointer; border-radius: 14px; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background .2s; -webkit-tap-highlight-color: transparent; }
+.vt-stat-btn:active { transform: scale(.94); background: rgba(255, 255, 255, .06); }
+.vt-stat-btn:focus-visible { outline: 2px solid rgba(var(--d-activo), .9); outline-offset: 3px; }
+#hojaSeg { z-index: 82; }
+.seg-tabs { display: flex; gap: 6px; padding: 4px; margin: 0 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.seg-tabs button { flex: 1; min-height: 38px; border: 0; border-radius: 999px; background: none; color: #b9c4d6; cursor: pointer;
+  font: 600 .86rem -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; transition: background .25s, color .25s, box-shadow .25s; }
+.seg-tabs button[aria-selected="true"] { color: #7fe3ff; background: rgba(40, 150, 255, .18); box-shadow: inset 0 0 0 1px rgba(120, 200, 255, .6), 0 0 14px rgba(40, 150, 255, .3); }
+.seg-lista .com-item:disabled { opacity: .7; cursor: default; }
+.seg-lista { max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; }
+
+/* ---------- v126 · Frecuencia por músculo: riel vacío negro (tubo oscuro con canto de luz sutil) ---------- */
+html body:not(#_):not(#__) #chartMusculos .barra-mus {
+  background: linear-gradient(180deg, #16161d 0%, #07070b 45%, #030305 70%, #0d0d13 100%);
+  border: 1px solid rgba(255, 255, 255, .1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -1px 0 rgba(255, 255, 255, .04), inset 0 3px 8px rgba(0, 0, 0, .8),
+    0 0 0 1px rgba(0, 0, 0, .55), 0 4px 12px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html body:not(#_):not(#__) #chartMusculos .barra-mus::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .1), transparent 60%);
+  -webkit-mask: linear-gradient(90deg, transparent 0 9px, #000 22px calc(100% - 22px), transparent calc(100% - 9px)); mask: linear-gradient(90deg, transparent 0 9px, #000 22px calc(100% - 22px), transparent calc(100% - 9px));
+  inset: 2px 6px auto 6px; height: 42%; box-shadow: none; border-radius: 999px;
+}
+html body:not(#_):not(#__) #chartMusculos .barra-mus::after { mix-blend-mode: screen; opacity: .35; }
+html body:not(#_):not(#__) #chartMusculos .barra-mus .txt { text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 0 1px rgba(0, 0, 0, .9); }
+
+/* ---------- v125 · 6 recuadros: el video se pinta recortado en un lienzo (funciona igual en iPhone) ---------- */
+.seis-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+.seis-video.con-lienzo { opacity: .01; }
+.vt-stats > .vt-stat-btn { border-radius: 0; }
+.vt-stats > .vt-stat-btn:active { background: none; }
+
+/* ---------- v127 · Editor de recorte (foto de perfil y fondo del perfil) ---------- */
+.pf-fondo img.exacto, .vt-fondo img.exacto { transform: none; }
+.pf-fondo video.recortado, .pp-portada-vista video.recortado { transform: none; }
+.pp-portada-vista { position: relative; }
+body.recortando { overflow: hidden; }
+.recorte { position: fixed; inset: 0; z-index: 10001; display: grid; grid-template-rows: auto 1fr auto auto; gap: 14px;
+  padding: calc(18px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+  background: rgba(3, 4, 11, .94); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  animation: rcEntra .28s cubic-bezier(.2, .8, .2, 1); touch-action: none; user-select: none; -webkit-user-select: none; }
+.recorte.saliendo { animation: rcSale .22s ease forwards; }
+@keyframes rcEntra { from { opacity: 0; transform: scale(1.03); } }
+@keyframes rcSale { to { opacity: 0; transform: scale(.98); } }
+.rc-cab { text-align: center; color: #fff; }
+.rc-cab strong { display: block; font: 700 1.05rem -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; }
+.rc-cab small { display: block; margin-top: 4px; color: #9aa6bb; font-size: .8rem; }
+.rc-zona { position: relative; overflow: hidden; border-radius: 22px; touch-action: none; cursor: grab; min-height: 200px; }
+.rc-zona:active { cursor: grabbing; }
+.rc-medio { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .25s; will-change: transform; }
+.recorte.listo .rc-medio { opacity: 1; }
+.rc-ventana { position: absolute; pointer-events: none; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(3, 4, 11, .68); outline: 1.5px solid rgba(255, 255, 255, .9); outline-offset: -1px; }
+.rc-ventana.circulo { border-radius: 50%; }
+.rc-ventana i { position: absolute; inset: 0; opacity: .35; transition: opacity .2s; }
+.rc-ventana i:first-child { border-left: 1px solid #fff; border-right: 1px solid #fff; left: 33.33%; right: 33.33%; }
+.rc-ventana i:last-child { border-top: 1px solid #fff; border-bottom: 1px solid #fff; top: 33.33%; bottom: 33.33%; }
+.rc-ventana.circulo i { display: none; }
+.rc-zoom-fila { display: flex; align-items: center; gap: 12px; max-width: 460px; width: 100%; margin: 0 auto; color: #cfd8e6; font-size: 1.2rem; }
+.rc-zoom { flex: 1; accent-color: #3aa0ff; height: 28px; }
+.rc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 460px; width: 100%; margin: 0 auto; }
+.rc-btns button { min-height: 48px; }
+.rc-btns .btn-anotar { margin: 0; width: 100%; }
+
+/* ---------- v129 · Navidad: gorro de Santa sobre la foto de perfil ---------- */
+body.navidad .pf-tarjeta { padding-top: 58px; }
+.pf-tarjeta .gorro-santa { position: absolute; z-index: 4; pointer-events: none; }
+.ep-avisos { margin-top: 22px; } .ep-avisos[hidden] { display: none; } .ep-avisos .btn-sec { width: 100%; }
+/* v139 · Mi semana: solo los 7 días, sin recuadro, sobre el cilindro */
+html body:not(#_):not(#__) #vistaPerfil .pf-semana { margin: 22px 0 0; padding: 0; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html body:not(#_):not(#__) #vistaPerfil .pf-semana .semana { margin-top: 0; }
+
+/* ---------- v140 · Volumen semanal: recuadro grafito mate y translúcido (se ve el cilindro detrás); barras y colores sin cambios ---------- */
+html body:not(#_):not(#__) #vistaProgreso .caja.vol-caja {
+  background: linear-gradient(180deg, rgba(43, 43, 43, .46) 0%, rgba(29, 29, 29, .4) 42%, rgba(21, 21, 21, .48) 100%);
+  -webkit-backdrop-filter: blur(7px) saturate(115%) brightness(.92); backdrop-filter: blur(7px) saturate(115%) brightness(.92);
+}
+
+/* ---------- v141 · Días entrenados por semana: sin recuadro (título flotando sobre el fondo) y «Ver como tabla» en píldora de cristal líquido, abajo a la izquierda ---------- */
+html body:not(#_):not(#__) #vistaProgreso section.caja.sem-caja {
+  background: none !important; border: 0 !important; box-shadow: none !important; padding-left: 0; padding-right: 0;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body:not(#_):not(#__) #vistaProgreso section.caja.sem-caja::before,
+html body:not(#_):not(#__) #vistaProgreso section.caja.sem-caja::after { display: none !important; }
+html body:not(#_):not(#__) #vistaProgreso .sem-caja > h3#tSemanas { text-shadow: 0 2px 14px rgba(0, 0, 0, .55); }
+html body:not(#_):not(#__) #vistaProgreso .sem-caja .chart { max-width: 460px; margin-inline: auto; }
+html body:not(#_):not(#__) #vistaProgreso .sem-caja details.tabla {
+  width: fit-content; max-width: 100%; margin: -4px 0 0 0; padding: 0; border: 0; border-radius: 999px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 55%, rgba(255, 255, 255, .08));
+  -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.08); backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(255, 255, 255, .08),
+    inset 0 -8px 14px -10px rgba(170, 255, 150, .25), 0 8px 20px -6px rgba(0, 0, 0, .5); }
+html body:not(#_):not(#__) #vistaProgreso .sem-caja details.tabla > summary {
+  list-style: none; padding: 7px 14px; font-size: .6rem; letter-spacing: .14em; color: rgba(245, 245, 240, .9); }
+html body:not(#_):not(#__) #vistaProgreso .sem-caja details.tabla > summary::-webkit-details-marker { display: none; }
+html body:not(#_):not(#__) #vistaProgreso .sem-caja details.tabla[open] { width: 100%; border-radius: 20px; }
+html body:not(#_):not(#__) #vistaProgreso .sem-caja details.tabla[open] table { margin: 0 0 8px; }
+
+/* ---------- v142 · Frecuencia por músculo: relleno de las barras en negro mate translúcido (sin morado ni verde) ---------- */
+html body:not(#_):not(#__) #chartMusculos .barra-mus i {
+  background: linear-gradient(180deg, rgba(70, 70, 78, .55) 0%, rgba(28, 28, 32, .62) 48%, rgba(8, 8, 10, .7) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -2px 4px rgba(0, 0, 0, .35); }
+html body:not(#_):not(#__) #chartMusculos .barra-mus i::before { background: linear-gradient(180deg, rgba(255, 255, 255, .14), transparent); }
+html body:not(#_):not(#__) #chartMusculos .barra-mus i::after { opacity: .5; }
+html body:not(#_):not(#__) #chartMusculos .barra-mus b { filter: drop-shadow(0 0 4px rgba(0, 0, 0, .6)); }
+html body:not(#_):not(#__) #chartMusculos .barra-mus.vacia b { animation: none; }
+html body:not(#_):not(#__) #chartMusculos .barra-mus i .txt { color: #fff; -webkit-text-stroke: 0; }
+
+/* ---------- v142 · Mapa corporal: avatar flotando sobre el fondo; recuadro de cristal pequeño solo con el título y la barra Menos/Más días ---------- */
+html body:not(#_):not(#__) #vistaProgreso .caja.mapa-caja {
+  background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; overflow: visible;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body:not(#_):not(#__) #vistaProgreso .caja.mapa-caja::before,
+html body:not(#_):not(#__) #vistaProgreso .caja.mapa-caja::after { display: none !important; }
+html body:not(#_):not(#__) #vistaProgreso .mapa-cab { position: relative; isolation: isolate; overflow: hidden; margin: 0 auto 14px; max-width: 340px;
+  padding: 16px 20px 14px; border-radius: 24px;
+  background:
+    radial-gradient(90% 60% at 50% 115%, rgba(46, 224, 138, .2), transparent 70%),
+    radial-gradient(70% 50% at 20% -10%, rgba(150, 200, 255, .16), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .02) 40%, rgba(0, 0, 0, .3) 100%), rgba(12, 14, 22, .5);
+  -webkit-backdrop-filter: blur(10px) saturate(170%); backdrop-filter: blur(10px) saturate(170%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 0 0 6px rgba(255, 255, 255, .03), inset 0 0 0 7.5px rgba(255, 255, 255, .13),
+    inset 0 4px 10px rgba(255, 255, 255, .22), inset 0 -14px 24px -14px rgba(46, 224, 138, .55), inset -10px 0 24px -16px rgba(120, 170, 255, .6),
+    0 4px 18px rgba(0, 0, 0, .6); }
+html body:not(#_):not(#__) #vistaProgreso .mapa-cab::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .05) 45%, rgba(255, 255, 255, .15) 50%, rgba(255, 255, 255, .05) 55%, transparent 62%) no-repeat;
+  background-size: 260% 100%; background-position: 160% 0; animation: vBrillo 7s ease-in-out infinite 1.2s; }
+@media (prefers-reduced-motion: reduce) { html body:not(#_):not(#__) #vistaProgreso .mapa-cab::after { animation: none; } }
+html body:not(#_):not(#__) #vistaProgreso .mapa-cab > h3.frec-tit { margin: 0 0 12px; }
+html body:not(#_):not(#__) #vistaProgreso .mapa-cab .calor { margin: 0; }
+html body:not(#_):not(#__) #vistaProgreso .mapa-cab .calor i { max-width: none; }
+
+/* ---------- v143 · Entrenar: rutinas plegadas (nombre + músculos) con flecha que despliega los ejercicios ---------- */
+#vistaEntrenar .rutina.plegable { padding-top: 0; padding-bottom: 0; }
+#vistaEntrenar .rutina .rut-cab { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+#vistaEntrenar .rutina .rut-cab:focus-visible { outline: 2px solid rgba(255, 255, 255, .6); outline-offset: 4px; border-radius: 12px; }
+#vistaEntrenar .rutina .rut-cab-txt { flex: 1; min-width: 0; display: grid; gap: 8px; }
+#vistaEntrenar .rutina .rut-cab h3 { margin: 0; }
+#vistaEntrenar .rutina .rut-cab .tags { margin: 0; }
+#vistaEntrenar .rutina .rut-flecha { flex: none; position: relative; width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .04) 55%, rgba(255, 255, 255, .09));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 12px rgba(0, 0, 0, .35);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+#vistaEntrenar .rutina .rut-flecha::before { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -6px 0 0 -4.5px;
+  border-right: 2px solid rgba(255, 255, 255, .9); border-bottom: 2px solid rgba(255, 255, 255, .9); transform: rotate(45deg); border-radius: 1px; }
+#vistaEntrenar .rutina.abierta .rut-flecha { transform: rotate(180deg); }
+#vistaEntrenar .rutina .rut-cuerpo { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1), opacity .3s ease; }
+#vistaEntrenar .rutina.abierta .rut-cuerpo { grid-template-rows: 1fr; opacity: 1; }
+#vistaEntrenar .rutina .rut-cuerpo-in { min-height: 0; overflow: hidden; }
+#vistaEntrenar .rutina.abierta .rut-cuerpo-in { padding-bottom: 14px; }
+#vistaEntrenar .rutina .rut-cuerpo-in > ol { margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { #vistaEntrenar .rutina :is(.rut-flecha, .rut-cuerpo) { transition: none; } }
+
+/* ---------- v147 · Flecha del panel lateral: más clara, sobre una gota de cristal líquido (el panel sigue negro liso) ---------- */
+html body .lat-asa::before { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -3px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 115%, rgba(255, 255, 255, .2), transparent 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .07) 52%, rgba(255, 255, 255, .13));
+  -webkit-backdrop-filter: blur(5px) saturate(160%) brightness(1.25); backdrop-filter: blur(5px) saturate(160%) brightness(1.25);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .32), inset 0 1.5px 0 rgba(255, 255, 255, .7), inset 0 -4px 7px -3px rgba(255, 255, 255, .25),
+    0 0 10px rgba(200, 225, 255, .18), 0 3px 8px rgba(0, 0, 0, .55); }
+html body .lat-asa svg { position: relative; z-index: 1; color: #fff; opacity: 1; width: 13px; height: 13px; margin-left: 15px;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, .75)) drop-shadow(0 0 8px rgba(190, 220, 255, .45)); }
+
+/* ---------- v147 · Bienvenida: nombre en cristal transparente (sin color ni esmerilado) arriba del ADN ---------- */
+.bv-nombre { --w: min(46vw, 232px); position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 5.5vh); width: var(--w); margin-left: calc(var(--w) / -2);
+  aspect-ratio: 605 / 202; pointer-events: none; animation: bvAdnEntra 1.8s cubic-bezier(.25, .7, .3, 1) .35s both; }
+.bv-nombre i { position: absolute; inset: 0; -webkit-mask: url(logo-letras-o.webp) 0 0 / 100% 100% no-repeat; mask: url(logo-letras-o.webp) 0 0 / 100% 100% no-repeat; }
+/* cuerpo: casi transparente; aclara y aviva lo que hay detrás como un vidrio limpio (sin desenfoque) */
+.bv-nombre .bv-n-relleno { background: linear-gradient(180deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .04) 42%, rgba(255, 255, 255, .015) 62%, rgba(255, 255, 255, .1) 100%);
+  -webkit-backdrop-filter: brightness(1.45) contrast(1.12) saturate(1.3); backdrop-filter: brightness(1.45) contrast(1.12) saturate(1.3); }
+/* canto superior iluminado y canto inferior tenue: el relieve del cristal */
+.bv-nombre .bv-n-luz { background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .55));
+  -webkit-mask: url(logo-letras-o.webp) 0 0 / 100% 100% no-repeat, url(logo-letras-o.webp) 0 1.6px / 100% 100% no-repeat; -webkit-mask-composite: source-out;
+  mask: url(logo-letras-o.webp) 0 0 / 100% 100% no-repeat subtract, url(logo-letras-o.webp) 0 1.6px / 100% 100% no-repeat; }
+.bv-nombre .bv-n-canto { background: rgba(255, 255, 255, .32);
+  -webkit-mask: url(logo-letras-o.webp) 0 0 / 100% 100% no-repeat, url(logo-letras-o.webp) 0 -1.3px / 100% 100% no-repeat; -webkit-mask-composite: source-out;
+  mask: url(logo-letras-o.webp) 0 0 / 100% 100% no-repeat subtract, url(logo-letras-o.webp) 0 -1.3px / 100% 100% no-repeat; }
+@media (prefers-reduced-motion: reduce) { .bv-nombre { animation-duration: .9s; } }
+
+/* ---------- v150 · Editar perfil: «Eliminar foto» junto a «Cambiar foto» ---------- */
+.perfil-foto { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+html body:not(#_):not(#__) .perfil-foto .btn-quitar-foto { color: #ff8a8a; }
+.perfil-foto .btn-quitar-foto[hidden] { display: none !important; }
+html body:not(#_):not(#__) .perfil-foto .btn-sec { margin: 0; min-height: 44px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; line-height: 1; vertical-align: middle; }
+
+/* ======================================================================================
+   v152 · Inicio rediseñado: entrada hecha con código + tarjetas oscuras con brillos de color,
+   retícula de puntos y números en matriz de puntos. (No toca los 3 cuadros ni el video de encima.)
+   ====================================================================================== */
+html body:not(#_):not(#__) #vistaInicio .inicio-hero {
+  aspect-ratio: auto; height: min(118vw, 620px); background: #000; isolation: isolate;
+  -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent);
+}
+html body:not(#_):not(#__) #vistaInicio .inicio-cuerpo { margin-top: -34px; }
+@media (min-width: 700px) { html body:not(#_):not(#__) #vistaInicio .inicio-hero { height: 620px; } }
+.lx-hero { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+/* brillos de color difuminados detrás del nombre (magenta, azul, naranja) */
+.lx-brillo { position: absolute; z-index: 0; border-radius: 50%; filter: blur(46px); opacity: 0; pointer-events: none;
+  transition: opacity 2.2s ease; will-change: transform; }
+.inicio-hero.visible .lx-brillo { opacity: .55; }
+.lx-b1 { width: 62%; aspect-ratio: 1; left: -12%; top: 18%; background: radial-gradient(closest-side, #ff2fa0, rgba(176, 60, 255, .45) 55%, transparent); animation: lxDeriva1 17s ease-in-out infinite alternate; }
+.lx-b2 { width: 58%; aspect-ratio: 1; right: -14%; top: 6%; background: radial-gradient(closest-side, #2f63ff, rgba(30, 40, 160, .5) 55%, transparent); animation: lxDeriva2 21s ease-in-out infinite alternate; }
+.lx-b3 { width: 46%; aspect-ratio: 1; left: 34%; top: 46%; background: radial-gradient(closest-side, #ff6a2b, rgba(255, 40, 40, .35) 55%, transparent); animation: lxDeriva1 25s ease-in-out -8s infinite alternate-reverse; }
+.inicio-hero.visible .lx-b3 { opacity: .38; }
+@keyframes lxDeriva1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(18%, -10%) scale(1.15); } }
+@keyframes lxDeriva2 { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-16%, 14%) scale(.92); } }
+.lx-lema { position: absolute; z-index: 2; left: 0; right: 0; top: 57%; margin: 0; text-align: center; pointer-events: none;
+  font: 500 .7rem/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; letter-spacing: .34em; text-transform: uppercase; color: rgba(235, 235, 245, .6);
+  opacity: 0; filter: blur(8px); transition: opacity 1.4s ease 1.6s, filter 1.4s ease 1.6s; }
+.lx-lema i { display: inline-block; width: 3px; height: 3px; margin: 0 .9em .2em; border-radius: 50%; background: rgba(235, 235, 245, .5); vertical-align: middle; }
+.inicio-hero.visible .lx-lema { opacity: 1; filter: none; }
+/* botones de la entrada: píldoras como las de Apple */
+.hero-acc { position: absolute; z-index: 3; left: 0; right: 0; top: 64%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+html body:not(#_):not(#__) .inicio-hero .hero-boton.lx-pill { position: relative; left: auto; top: auto; translate: none; width: auto; min-width: 200px; height: 50px; padding: 0 8px 0 24px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 14px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 600 .98rem -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; letter-spacing: -.01em; color: #f5f5f7;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05)), rgba(22, 22, 28, .55);
+  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 30px -8px rgba(0, 0, 0, .8);
+  opacity: 0; filter: blur(10px); transform: translateY(10px);
+  transition: opacity 1s ease, filter 1s ease, transform .6s cubic-bezier(.3, 1.4, .5, 1) !important; -webkit-tap-highlight-color: transparent; }
+html body:not(#_):not(#__) .inicio-hero .hero-boton.lx-pill.blanca { padding: 0 26px; color: #0b0b0f; background: linear-gradient(180deg, #ffffff, #e6e6ec);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .08), 0 0 30px -4px rgba(255, 120, 200, .45), 0 10px 30px -8px rgba(0, 0, 0, .8); }
+html body:not(#_):not(#__) .inicio-hero.botones .hero-boton.lx-pill { opacity: 1; filter: none; transform: none; }
+html body:not(#_):not(#__) .inicio-hero.botones #btnInicioRutinas { transition-delay: .25s !important; }
+html body:not(#_):not(#__) .inicio-hero .hero-boton.lx-pill:active { transform: scale(.95) !important; transition: transform .1s ease-out !important; }
+.inicio-hero .hero-boton[hidden] { display: none !important; }
+.lx-flecha { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #0b0b0f; background: #f5f5f7; }
+.lx-flecha svg { width: 16px; height: 16px; }
+
+/* ---------- Tarjeta base (saludo, entreno en curso, frase, convertidor, contacto) ---------- */
+html body:not(#_):not(#__) #vistaInicio :is(.v-saludo, .v-activa, .v-frase, .conv, .cp) {
+  --g1: 214, 51, 255; --g2: 255, 47, 160;
+  position: relative; isolation: isolate; overflow: hidden; border: 0 !important; border-image: none !important; border-radius: 34px;
+  background:
+    radial-gradient(95% 75% at 0% 100%, rgba(var(--g1), .62), transparent 64%),
+    radial-gradient(70% 60% at 100% 0%, rgba(var(--g2), .32), transparent 62%),
+    linear-gradient(180deg, #141419, #09090c) !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 1px 0 rgba(255, 255, 255, .13), 0 22px 44px -14px rgba(0, 0, 0, .85) !important;
+}
+/* retícula de puntos dentro de cada tarjeta */
+html body:not(#_):not(#__) #vistaInicio :is(.v-saludo, .v-activa, .v-frase, .conv, .cp)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; display: block; padding: 0; border-radius: inherit;
+  width: auto; height: auto; top: 0; left: 0; right: 0; bottom: 0; opacity: 1; transform: none; box-shadow: none; filter: none; animation: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, .2) .7px, transparent 1.2px) 0 0 / 9px 9px;
+  -webkit-mask: radial-gradient(120% 100% at 100% 100%, #000, transparent 70%); mask: radial-gradient(120% 100% at 100% 100%, #000, transparent 70%);
+}
+html body:not(#_):not(#__) #vistaInicio :is(.v-saludo, .v-activa, .v-frase, .conv, .cp)::after { content: none; display: none; animation: none; }
+html body:not(#_):not(#__) #vistaInicio :is(.cp-metal, .cp-rejilla, .conv-metal) { display: none; }
+/* etiqueta pequeña con punto de luz, encabezado con botón redondo */
+.lx-etq { margin: 0; display: inline-flex; align-items: center; gap: 8px; font: 500 .8rem/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  letter-spacing: .01em; color: rgba(235, 235, 245, .62); }
+.lx-punto { width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--g2, 255, 47, 160)); box-shadow: 0 0 8px rgb(var(--g2, 255, 47, 160)); flex: none; }
+.lx-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lx-ico { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #f5f5f7;
+  font: 600 .78rem -apple-system, system-ui, sans-serif; background: rgba(0, 0, 0, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.lx-ico svg { width: 18px; height: 18px; }
+/* números en matriz de puntos */
+.lx-matriz svg, .lx-hora svg { display: block; height: 100%; width: auto; overflow: visible; }
+.mz-on { fill: #f5f5f7; filter: drop-shadow(0 0 2px rgba(255, 255, 255, .55)); }
+.mz-off { fill: rgba(255, 255, 255, .09); }
+
+/* ---------- Saludo + perfil (magenta / violeta) ---------- */
+html body:not(#_):not(#__) #vistaInicio .vidrio.v-saludo { --g1: 196, 48, 255; --g2: 255, 47, 160; display: flex; align-items: flex-start; gap: 12px; padding: 22px 22px 20px; min-height: 0; }
+html body:not(#_):not(#__) #vistaInicio .v-saludo .saludo-txt { position: relative; z-index: 2; text-align: center; flex: 1; min-width: 0; align-self: center; }
+.lx-perfil { position: relative; z-index: 2; flex: none; width: clamp(84px, 24vw, 104px); aspect-ratio: 1; display: grid; place-items: center; }
+html body:not(#_):not(#__) #vistaInicio .lx-perfil .avatar-ini { width: 80%; background: #1b1b22; box-shadow: 0 0 0 3px rgba(0, 0, 0, .6), 0 10px 24px rgba(0, 0, 0, .6); }
+.lx-aro { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: lxGira 40s linear infinite; }
+.lx-aro circle { fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 0 2.2; }
+.lx-aro .lx-aro2 { stroke: #ff4fb4; stroke-width: 2.6; stroke-dasharray: 0 2.2 0 2.2 0 2.2 0 2.2 0 2.2 0 2.2 0 2.2 0 2.2 0 2.2 0 2.2 0 80; filter: drop-shadow(0 0 3px #ff4fb4); }
+@keyframes lxGira { to { transform: rotate(360deg); } }
+.lx-arco { position: absolute; z-index: 1; right: -18px; bottom: -14px; width: 58%; max-width: 240px; pointer-events: none; overflow: visible; opacity: .8; }
+.lx-arco path { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 0 5; }
+.lx-arco .lx-arco2 { stroke: rgba(255, 120, 210, .45); stroke-dasharray: 0 7; }
+.lx-arco circle { fill: #fff; filter: drop-shadow(0 0 4px #ff4fb4); }
+
+/* ---------- Entreno en curso (rojo anaranjado) ---------- */
+html body:not(#_):not(#__) #vistaInicio .vidrio.v-activa { --g1: 255, 70, 30; --g2: 255, 150, 60; padding: 20px 20px 16px; }
+html body:not(#_):not(#__) #vistaInicio .v-activa .activa-kicker { color: #ffb199; text-shadow: none; font: 600 .78rem -apple-system, system-ui, sans-serif; letter-spacing: .14em; }
+html body:not(#_):not(#__) #vistaInicio .v-activa .activa-txt { color: rgba(245, 245, 247, .86); font: 400 1rem/1.4 -apple-system, system-ui, sans-serif; }
+/* v240 · recuadro más compacto y «Desliza para continuar» */
+html body:not(#_):not(#__) #vistaInicio .vidrio.v-activa { padding: 14px 14px 14px; }
+html body:not(#_):not(#__) #vistaInicio .v-activa .activa-kicker { margin: 0 0 4px; font-size: .7rem; }
+html body:not(#_):not(#__) #vistaInicio .v-activa .activa-txt { margin: 0 0 12px; font-size: .86rem; line-height: 1.3; color: rgba(245, 245, 247, .72);
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.desliza:where(:not(.hoja-caja)) { --p: 0; position: relative; height: 58px; border-radius: 999px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02)), rgba(18, 10, 12, .6);
+  box-shadow: inset 0 0 0 1px rgba(255, 120, 80, .28), inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 26px -8px rgba(255, 70, 30, .55); }
+/* el rojo que va dejando la perilla */
+.desliza-rastro { position: absolute; left: 0; top: 0; bottom: 0; width: calc(58px + (100% - 58px) * var(--p)); border-radius: 999px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 58, 28, .05), rgba(255, 58, 28, .55)); opacity: calc(.25 + var(--p) * .75); }
+.desliza.desliza-anim .desliza-rastro { transition: width .45s cubic-bezier(.3, 1.5, .5, 1), opacity .45s ease; }
+/* texto con un brillo que lo recorre */
+.desliza-txt { position: absolute; inset: 0 0 0 62px; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  font: 600 .9rem -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap;
+  color: transparent; background: linear-gradient(100deg, rgba(255, 255, 255, .38) 35%, #fff 50%, rgba(255, 255, 255, .38) 65%) 0 0 / 260% 100%;
+  -webkit-background-clip: text; background-clip: text; animation: deslizaBrillo 2.4s linear infinite; opacity: calc(1 - var(--p) * 1.6); }
+@keyframes deslizaBrillo { from { background-position: 100% 0; } to { background-position: -60% 0; } }
+/* flechas que se encienden una tras otra hacia la derecha */
+.desliza-flechas { position: absolute; right: 18px; top: 50%; translate: 0 -50%; display: flex; gap: 1px; pointer-events: none; opacity: calc(1 - var(--p) * 2); }
+.desliza-flechas i { width: 9px; height: 9px; border: solid #ffb199; border-width: 2.2px 2.2px 0 0; rotate: 45deg; opacity: .15; animation: deslizaFlecha 1.2s ease-in-out infinite; }
+.desliza-flechas i:nth-child(2) { animation-delay: .15s; }
+.desliza-flechas i:nth-child(3) { animation-delay: .3s; }
+@keyframes deslizaFlecha { 0%, 100% { opacity: .15; } 35% { opacity: 1; } }
+/* perilla roja que «empuja» sola para invitar a deslizarla */
+.desliza-perilla { position: absolute; left: 5px; top: 5px; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; cursor: grab; touch-action: none;
+  display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 35% 30%, #ff8a5c, #ff3a1c 55%, #c8170a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 14px -2px rgba(255, 58, 28, .75), 0 0 0 0 rgba(255, 58, 28, .5); }
+.desliza-perilla svg { width: 22px; height: 22px; margin-left: 3px; }
+.desliza:not(.arrastrando):not(.desliza-anim):not(.desliza-ok) .desliza-perilla { animation: deslizaEmpuje 2.6s cubic-bezier(.45, 0, .3, 1) infinite; }
+@keyframes deslizaEmpuje {
+  0%, 55%, 100% { translate: 0 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 14px -2px rgba(255, 58, 28, .75), 0 0 0 0 rgba(255, 58, 28, .5); }
+  70% { translate: 16px 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 14px -2px rgba(255, 58, 28, .75), 0 0 0 10px rgba(255, 58, 28, 0); }
+  82% { translate: 0 0; } 90% { translate: 6px 0; } }
+.desliza.arrastrando .desliza-perilla { cursor: grabbing; scale: 1.06; }
+.desliza.desliza-ok { box-shadow: inset 0 0 0 1px rgba(255, 150, 100, .6), 0 0 34px -4px rgba(255, 70, 30, .9); }
+@media (prefers-reduced-motion: reduce) { .desliza-txt, .desliza-flechas i, .desliza .desliza-perilla { animation: none !important; } }
+
+/* ---------- Frase del día (naranja / rojo) ---------- */
+html body:not(#_):not(#__) #vistaInicio .v-frase { --g1: 255, 88, 36; --g2: 255, 40, 90; margin-top: 0; padding: 18px 18px 22px 22px; }
+html body:not(#_):not(#__) #vistaInicio .v-frase .lx-etq { color: rgba(255, 230, 220, .7); }
+html body:not(#_):not(#__) #vistaInicio .v-frase .frase-liq { margin-top: 14px; }
+html body:not(#_):not(#__) #vistaInicio .v-frase .frase-neon { padding: 0; text-transform: none; animation: none; filter: none; -webkit-text-stroke: 0;
+  font: 600 clamp(22px, 6.6vw, 30px)/1.18 -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; letter-spacing: -.025em; color: #f5f5f7; }
+.lx-linea { display: block; height: 4px; margin-top: 18px; width: 62%; border-radius: 2px;
+  background: radial-gradient(circle, rgba(255, 255, 255, .55) 1.2px, transparent 1.6px) 0 50% / 8px 4px repeat-x;
+  -webkit-mask: linear-gradient(90deg, #000, transparent); mask: linear-gradient(90deg, #000, transparent); }
+
+/* ---------- Convertidor (azul marino) ---------- */
+html body:not(#_):not(#__) #vistaInicio .conv { --g1: 40, 80, 255; --g2: 70, 170, 255; margin: 6px 0 22px; padding: 18px 18px 18px 22px; }
+html body:not(#_):not(#__) #vistaInicio .conv .conv-tit { margin: 0; text-align: left; font: 600 1.15rem/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  letter-spacing: -.02em; color: #f5f5f7; background: none; -webkit-text-fill-color: #f5f5f7; -webkit-text-stroke: 0; filter: none; }
+.conv-pantalla { display: flex; align-items: flex-end; gap: 10px; height: 46px; margin: 18px 0 18px; }
+.conv-pantalla .lx-matriz { height: 46px; }
+.conv-unidad { font: 500 1rem/1 -apple-system, system-ui, sans-serif; color: rgba(200, 215, 255, .7); padding-bottom: 4px; }
+html body:not(#_):not(#__) #vistaInicio .conv .conv-campo { border-radius: 999px; background: rgba(0, 0, 0, .5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 1px 0 rgba(255, 255, 255, .08); }
+html body:not(#_):not(#__) #vistaInicio .conv .conv-igual { border-radius: 50%; background: #f5f5f7; color: #0b0b0f; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .8); }
+html body:not(#_):not(#__) #vistaInicio .conv .conv-nota { text-align: left; color: rgba(200, 215, 255, .6); }
+
+/* ---------- Planes personalizados (negro, sin color) ---------- */
+html body:not(#_):not(#__) #vistaInicio .contacto.cp { --g1: 30, 200, 130; --g2: 47, 140, 255; }
+html body:not(#_):not(#__) #vistaInicio .cp-kicker { color: rgba(235, 235, 245, .62); text-shadow: none; font: 500 .74rem -apple-system, system-ui, sans-serif; letter-spacing: .14em; }
+html body:not(#_):not(#__) #vistaInicio .cp-tit { color: #f5f5f7; background: none; -webkit-text-stroke: 0; filter: none; font-weight: 600; letter-spacing: -.03em; }
+html body:not(#_):not(#__) #vistaInicio .cp-btn { border-radius: 999px; }
+
+/* ---------- Títulos de los 3 cuadros: letra de cristal negra, como «Lode» de la bienvenida ---------- */
+html body:not(#_):not(#__) #inicioTiles .metal-tit {
+  font: 500 clamp(12px, 3.6vw, 16px)/1.2 "Avenir Next", "Avenir", "Futura", "Century Gothic", -apple-system, "SF Pro Display", system-ui, sans-serif; letter-spacing: .005em;
+  color: transparent; -webkit-text-fill-color: transparent; paint-order: normal; animation: none !important; text-shadow: none;
+  background: linear-gradient(180deg, rgba(48, 48, 56, .95) 0%, #050507 42%, #000 62%, rgba(22, 22, 28, .95) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: .5px rgba(255, 255, 255, .26);
+  filter: drop-shadow(0 -.6px 0 rgba(255, 255, 255, .42)) drop-shadow(0 0 4px rgba(255, 255, 255, .09)) drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, .95));
+}
+
+@media (prefers-reduced-motion: reduce) { .lx-brillo, .lx-aro { animation: none; } }
+
+/* v153 · Sin zoom: solo desplazamiento (sin pellizco ni doble toque), y el texto no se agranda solo */
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html body { touch-action: pan-x pan-y; }
+
+/* ---------- v154 · Inicio: ajustes ---------- */
+/* saludo: foto grande que ocupa todo el lado derecho */
+html body:not(#_):not(#__) #vistaInicio .vidrio.v-saludo { align-items: center; padding: 14px 14px 14px 18px; gap: 8px; }
+html body:not(#_):not(#__) #vistaInicio .lx-perfil { width: min(44%, 176px); }
+html body:not(#_):not(#__) #vistaInicio .lx-perfil .avatar-ini { width: 86%; }
+html body:not(#_):not(#__) #vistaInicio .lx-arco { display: none; }
+/* frase sin encabezado */
+html body:not(#_):not(#__) #vistaInicio .v-frase { padding: 22px 20px 20px 22px; }
+html body:not(#_):not(#__) #vistaInicio .v-frase .frase-liq { margin-top: 0; }
+/* números de los 3 cuadros en matriz de puntos (como el convertidor) */
+html body:not(#_):not(#__) #inicioTiles .metal-val b.mz { display: block; height: clamp(30px, 10vw, 46px); width: auto; max-width: 84%;
+  background: none; color: inherit; -webkit-text-stroke: 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .85)); }
+html body:not(#_):not(#__) #inicioTiles .metal-val.palabra b.mz { height: clamp(20px, 6.4vw, 30px); }
+html body:not(#_):not(#__) #inicioTiles .metal-val b.mz svg { display: block; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+html body:not(#_):not(#__) #inicioTiles .metal-val small { margin-top: 6px; }
+html body:not(#_):not(#__) #inicioTiles .mz-off { fill: rgba(255, 255, 255, .13); }
+html body:not(#_):not(#__) #vistaInicio .v-saludo .saludo-1 { font-size: clamp(23px, 6.9vw, 34px); white-space: nowrap; }
+html body:not(#_):not(#__) #vistaInicio .hero-acc { top: auto; bottom: 46px; }
+/* v155 · teléfono del contacto en matriz de puntos */
+html body:not(#_):not(#__) #vistaInicio .cp-tel.mz-tel { height: clamp(15px, 4.6vw, 20px); margin-top: 8px !important; text-shadow: none; }
+html body:not(#_):not(#__) #vistaInicio .cp-tel.mz-tel svg { display: block; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+html body:not(#_):not(#__) #vistaInicio .cp-tel .mz-on { fill: #fff; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .9)) drop-shadow(0 0 3px rgba(170, 215, 255, .8)); }
+html body:not(#_):not(#__) #vistaInicio .cp-tel .mz-off { fill: rgba(255, 255, 255, .05); }
+
+/* v157 · la animación líquida pasa arriba, girada 180°, detrás del nombre «Lode» */
+html body:not(#_):not(#__) #vistaInicio .inicio-hero .lx-video { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block;
+  object-fit: cover; object-position: 50% 50%; transform: rotate(180deg); mix-blend-mode: screen; pointer-events: none; background: transparent;
+  opacity: 0; transition: opacity 1.6s ease; }
+html body:not(#_):not(#__) #vistaInicio .inicio-hero.visible .lx-video { opacity: 1; }
+/* v158 · detrás del nombre solo queda la animación, completa (sin recortar), centrada en el nombre */
+html body:not(#_):not(#__) #vistaInicio .inicio-hero .lx-video { inset: auto; left: 50%; right: auto; top: var(--lx-vt, 0px); height: var(--lx-vh, 50%); width: auto;
+  aspect-ratio: 1280 / 656; translate: -50% 0; object-fit: contain; }
+/* v160 · la animación empieza en el borde de arriba de la pantalla, con el filo superior difuminado */
+html body:not(#_):not(#__) #vistaInicio .inicio-hero .lx-video { -webkit-mask: linear-gradient(transparent, #000 9%); mask: linear-gradient(transparent, #000 9%); }
+
+/* ---------- v165 · Cristal casi transparente (como el nombre «Lode» de la bienvenida) en todo lo hecho con código ----------
+   Sin tinte mate ni desenfoque fuerte: el vidrio solo aclara y aviva lo que hay detrás, con canto de luz arriba y un borde fino. */
+html body:not(#_):not(#__) :is(#vistaEntrenar .rutina, #vistaProgreso section.caja:not(.frec-caja):not(.mapa-caja):not(.sem-caja), #vistaProgreso details.caja,
+  #vistaPerfil :is(section.caja, details.caja, .avisos), #vistaNutri :is(section.panel, section.caja)),
+html body:not(#_):not(#__) :is(#vistaEntrenar, #hojaRut, #vistaNutri, #editarPerfil) :is(.panel, .caja, .vacio, .banner):not(:is(.rutina, .reg, .caja, .hoja-caja) *),
+html body:not(#_):not(#__) #vistaProgreso :is(.mapa-cab, .vacio),
+html body:not(#_):not(#__) #vistaInicio :is(.v-saludo, .v-activa, .v-frase, .conv, .cp),
+html body:not(#_):not(#__) .inicio-hero .hero-boton.lx-pill:not(.blanca),
+html body:not(#_):not(#__) .lx-s :is(.lx-vidrio2, .lx-tarj, .lx-st-izq, .lx-st-der) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, .025) 38%, rgba(255, 255, 255, .008) 62%, rgba(255, 255, 255, .05) 100%) !important;
+  -webkit-backdrop-filter: blur(2px) brightness(1.32) contrast(1.08) saturate(1.3) !important; backdrop-filter: blur(2px) brightness(1.32) contrast(1.08) saturate(1.3) !important;
+  border: 0 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(255, 255, 255, .16),
+    0 16px 34px -20px rgba(0, 0, 0, .55) !important;
+}
+/* sin la retícula de puntos ni los halos de color de las tarjetas de Inicio */
+html body:not(#_):not(#__) #vistaInicio :is(.v-saludo, .v-activa, .v-frase, .conv, .cp)::before,
+html body:not(#_):not(#__) #vistaProgreso .mapa-cab::after,
+html body:not(#_):not(#__) .lx-fases::before { content: none !important; display: none !important; }
+/* los recuadros de la cuadrícula llevan solo velo (sin desenfoque propio: rendimiento) */
+html body:not(#_):not(#__) .lx-s .lx-tile { background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .015) 55%, rgba(255, 255, 255, .04)) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), inset 0 1.5px 0 rgba(255, 255, 255, .42) !important; }
+/* tarjeta destacada y caja grande de estadísticas: el mismo vidrio con un leve reflejo azul y rojo */
+html body:not(#_):not(#__) .lx-s :is(.lx-tarj.destacada, .lx-st-der) {
+  background: radial-gradient(80% 60% at 100% 100%, rgba(255, 45, 61, .16), transparent 70%), radial-gradient(70% 60% at 0% 0%, rgba(30, 107, 255, .16), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, .02) 45%, rgba(255, 255, 255, .05) 100%) !important; }
+/* fondos de las secciones de Entreno y Nutrición: sin negro de fondo, las rayas de luz quedan tenues */
+html body:not(#_):not(#__) :is(.lx-s, .lx-fases, .lx-stats) { background: transparent !important; }
+html body:not(#_):not(#__) .lx-rayas { opacity: .32;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .35) 0 9px, transparent 9px 22px, rgba(255, 255, 255, .05) 22px 24px, transparent 24px 34px),
+    radial-gradient(40% 60% at 22% 30%, rgba(30, 107, 255, .8), transparent 70%), radial-gradient(38% 55% at 78% 62%, rgba(255, 45, 61, .7), transparent 70%),
+    radial-gradient(50% 50% at 50% 100%, rgba(42, 20, 88, .9), transparent 70%);
+  background-size: 200% 100%, 100% 100%, 100% 100%, 100% 100%; }
+html body:not(#_):not(#__) .lx-rayas.suave { opacity: .2; }
+/* barra de pestañas: el mismo cristal limpio */
+html body:not(#_):not(#__) .tabs {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, .02) 45%, rgba(255, 255, 255, .008) 65%, rgba(255, 255, 255, .06) 100%) !important;
+  -webkit-backdrop-filter: blur(2.5px) brightness(1.35) contrast(1.1) saturate(1.35); backdrop-filter: blur(2.5px) brightness(1.35) contrast(1.1) saturate(1.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 2px 1px -1px rgba(255, 255, 255, .6), inset 0 -2px 1px -1px rgba(255, 255, 255, .2),
+    inset 10px 0 16px -14px rgba(255, 255, 255, .25), inset -10px 0 16px -14px rgba(255, 255, 255, .25), 0 14px 30px -12px rgba(0, 0, 0, .45); }
+html body:not(#_):not(#__) .tabs::after { background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 70%); }
+
+/* ---------- v165 · Frase del día: siempre igual, sin animaciones que la formen ni efecto líquido ---------- */
+html body:not(#_):not(#__) #vistaInicio .v-frase, html body:not(#_):not(#__) #vistaInicio .v-frase * {
+  animation: none !important; transition: none !important; }
+html body:not(#_):not(#__) #vistaInicio .v-frase .frase-liq, html body:not(#_):not(#__) #vistaInicio .v-frase .frase-neon { filter: none !important; opacity: 1 !important; transform: none !important; }
+
+/* ---------- v171 · Frecuencia por músculo: tubo de vidrio transparente y relleno de luz azul → rojo (más días = más rojo) ---------- */
+html body:not(#_):not(#__) #chartMusculos .barra-mus {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .11) 0%, rgba(255, 255, 255, .025) 48%, rgba(255, 255, 255, .015) 70%, rgba(255, 255, 255, .07) 100%);
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 1.5px 0 rgba(255, 255, 255, .42), inset 0 -1px 0 rgba(255, 255, 255, .1), 0 6px 16px -8px rgba(0, 0, 0, .5);
+}
+html body:not(#_):not(#__) #chartMusculos .barra-mus::before { background: linear-gradient(180deg, rgba(255, 255, 255, .16), transparent 70%); }
+html body:not(#_):not(#__) #chartMusculos .barra-mus i {
+  background: linear-gradient(90deg, #1838ff 0%, #2f6bff 30%, #7a5cff 58%, #e0357a 82%, #ff2d3d 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1.5px 0 rgba(255, 255, 255, .55), inset 0 -3px 6px rgba(0, 0, 0, .22); }
+html body:not(#_):not(#__) #chartMusculos .barra-mus i::before { background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .06) 70%, transparent); }
+html body:not(#_):not(#__) #chartMusculos .barra-mus i::after { opacity: .65; }
+html body:not(#_):not(#__) #chartMusculos .barra-mus b { filter: drop-shadow(0 0 6px rgba(70, 110, 255, .55)) drop-shadow(0 0 14px rgba(255, 45, 61, .18)); }
+html body:not(#_):not(#__) #chartMusculos .barra-mus i .txt { color: #fff; -webkit-text-stroke: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+html body:not(#_):not(#__) #chartMusculos .barra-mus > .txt { color: rgba(255, 255, 255, .9); }
+html body:not(#_):not(#__) #chartMusculos .barra-mus .ref { background: rgba(255, 255, 255, .85); box-shadow: 0 0 6px rgba(255, 255, 255, .7); }
+
+/* ---------- v174 · Sin el logo «Lode» arriba de las pestañas (Inicio ya no lo tenía) ---------- */
+html body:not(#_):not(#__) .wrap > header.top { display: none !important; }
+/* el contenido empieza justo donde estaba el logo (el body ya deja libre la zona de la hora y la batería) */
+
+/* --- v231 · editor de recorte nuevo (detrás del interruptor del creador): cristal oscuro, esquinas, herramientas y rotación --- */
+.recorte.rc-nuevo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 16px; padding-left: 16px; padding-right: 16px;
+  background: radial-gradient(120% 60% at 50% -10%, rgba(29, 77, 255, .16), transparent 60%), radial-gradient(90% 50% at 50% 115%, rgba(255, 45, 61, .14), transparent 60%), #030307; }
+.rc-nuevo .rc-cab strong { font: 500 1.06rem 'Montserrat Lode', -apple-system, system-ui, sans-serif; letter-spacing: .01em; }
+.rc-nuevo .rc-cab small { margin-top: 6px; font: 400 .74rem 'Montserrat Lode', -apple-system, system-ui, sans-serif; letter-spacing: .02em; color: rgba(255, 255, 255, .5); }
+.rc-nuevo .rc-zona { border-radius: 24px; background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.rc-nuevo .rc-medio.girando { transition: transform .3s cubic-bezier(.3, .8, .2, 1), opacity .25s; }
+.rc-nuevo .rc-ventana { border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .7); outline: 1px solid rgba(255, 255, 255, .55); }
+.rc-nuevo .rc-ventana.circulo { border-radius: 50%; }
+.rc-nuevo .rc-ventana i { opacity: .22; }
+.rc-nuevo .rc-esq { position: absolute; width: 22px; height: 22px; border: 0 solid #fff; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .35)); }
+.rc-nuevo .rc-esq.a { left: -2px; top: -2px; border-left-width: 3px; border-top-width: 3px; border-top-left-radius: 14px; }
+.rc-nuevo .rc-esq.b { right: -2px; top: -2px; border-right-width: 3px; border-top-width: 3px; border-top-right-radius: 14px; }
+.rc-nuevo .rc-esq.c { left: -2px; bottom: -2px; border-left-width: 3px; border-bottom-width: 3px; border-bottom-left-radius: 14px; }
+.rc-nuevo .rc-esq.d { right: -2px; bottom: -2px; border-right-width: 3px; border-bottom-width: 3px; border-bottom-right-radius: 14px; }
+.rc-nuevo .rc-ventana.circulo .rc-esq { display: none; }
+.rc-pie { display: grid; gap: 10px; max-width: 460px; width: 100%; margin: 0 auto; padding: 12px 14px; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.rc-nuevo .rc-zoom-fila { gap: 10px; max-width: none; color: rgba(255, 255, 255, .7); }
+.rc-ico svg, .rc-herr-b svg { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rc-lectura { min-width: 44px; padding: 4px 8px; border-radius: 8px; text-align: center; font: 600 .72rem ui-monospace, 'SF Mono', Menlo, monospace; color: #fff; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); font-variant-numeric: tabular-nums; }
+.rc-nuevo .rc-zoom { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; --p: 0%; }
+.rc-nuevo .rc-zoom::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, #fff var(--p), rgba(255, 255, 255, .18) var(--p)); }
+.rc-nuevo .rc-zoom::-moz-range-track { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .18); }
+.rc-nuevo .rc-zoom::-moz-range-progress { height: 3px; border-radius: 3px; background: #fff; }
+.rc-nuevo .rc-zoom::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .12), 0 0 14px rgba(255, 255, 255, .45); }
+.rc-nuevo .rc-zoom::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .12), 0 0 14px rgba(255, 255, 255, .45); }
+.rc-herr { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .07); }
+.rc-herr-b { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 14px; color: #fff; cursor: pointer;
+  font: 500 .76rem 'Montserrat Lode', system-ui, sans-serif; letter-spacing: .02em; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); -webkit-tap-highlight-color: transparent; transition: transform .15s, background .2s; }
+.rc-herr-b:active { transform: scale(.95); background: rgba(255, 255, 255, .14); }
+.rc-herr-b span { white-space: nowrap; text-transform: capitalize; }
+.rc-nuevo .rc-zoom { min-width: 0; flex: 1; }
+.rc-herr-b { min-width: 0; }
+@media (max-width: 330px) { .rc-herr-b span { display: none; } }
+.rc-nuevo .rc-btns { gap: 10px; }
+.rc-b { min-height: 52px; border: 0; border-radius: 999px; cursor: pointer; font: 600 .92rem 'Montserrat Lode', system-ui, sans-serif; letter-spacing: .03em; -webkit-tap-highlight-color: transparent; transition: transform .15s, opacity .2s; }
+.rc-b:active { transform: scale(.97); }
+.rc-cancelar { color: #fff; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.rc-usar { color: #050507; background: linear-gradient(180deg, #fff, #dfe3ea); box-shadow: 0 10px 30px -8px rgba(255, 255, 255, .35), inset 0 -2px 0 rgba(0, 0, 0, .08); }
+.rc-usar:disabled { opacity: .4; }
+
+/* ---------- v242 · Barra del entreno en vivo: cristal líquido transparente, igual que el nombre «Lode» de la bienvenida ----------
+   cuerpo casi transparente que aclara y aviva lo que hay detrás (sin esmerilar), canto superior iluminado y canto inferior tenue */
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .barra-sesion {
+  position: relative !important; padding: 6px 6px 6px 16px !important; border: 0 !important; border-radius: 999px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .04) 42%, rgba(255, 255, 255, .015) 62%, rgba(255, 255, 255, .1) 100%) !important;
+  -webkit-backdrop-filter: brightness(1.45) contrast(1.12) saturate(1.3) !important; backdrop-filter: brightness(1.45) contrast(1.12) saturate(1.3) !important;
+  box-shadow: inset 0 1.6px 0 rgba(255, 255, 255, .9), inset 0 -1.3px 0 rgba(255, 255, 255, .32), inset 1.2px 0 0 rgba(255, 255, 255, .38), inset -1.2px 0 0 rgba(255, 255, 255, .38) !important;
+}
+/* el brillo del canto de arriba baja un poco por los lados, como en las letras */
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .barra-sesion::before { content: '' !important; display: block !important; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 38%); padding: 1.6px; opacity: .8;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .barra-sesion :is(.etiqueta, strong) { text-shadow: 0 1px 6px rgba(0, 0, 0, .75); }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba #btnVivoTerminar { background: rgba(255, 255, 255, .06) !important; border: 0 !important; color: #ffb3b3 !important;
+  box-shadow: inset 0 1.2px 0 rgba(255, 255, 255, .7), inset 0 -1px 0 rgba(255, 255, 255, .25), inset 0 0 0 1px rgba(255, 110, 110, .35) !important; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+
+/* ---------- v243 · Barra del entreno en vivo: solo el tiempo total a la izquierda, «Descanso» encima de su cronómetro (rojo oscuro),
+   −15 / +15 cuadrados redondeados, ✕ redonda y pequeña, «Fin» píldora pequeña roja; al terminar: «Descanso terminado» en rojo neón ---------- */
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .barra-sesion { gap: 10px !important; padding: 6px 8px 6px 18px !important; min-height: 54px; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono-total { flex: none; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono-total .etiqueta { display: none !important; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono-total strong { font: 600 1.12rem -apple-system, system-ui, sans-serif !important; font-variant-numeric: tabular-nums; color: #fff !important; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono.descanso { flex: 1 !important; justify-content: flex-end !important; gap: 8px; min-width: 0; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono.descanso > div:first-child { display: flex !important; flex-direction: column; align-items: center; gap: 1px !important; min-width: 0; margin-right: auto; padding-left: 6px; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono.descanso .etiqueta { font-size: .5rem !important; letter-spacing: .18em; line-height: 1; color: #9aa0ad !important; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono.descanso strong { font: 600 1.12rem -apple-system, system-ui, sans-serif !important; font-variant-numeric: tabular-nums; line-height: 1.05; color: #8d93a0 !important; background: none !important; padding: 0 !important;
+  border-radius: 0 !important; box-shadow: none !important; animation: none; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono.descanso.activo strong { color: #c8202f !important; text-shadow: 0 0 10px rgba(200, 32, 47, .45), 0 1px 6px rgba(0, 0, 0, .75) !important; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono.descanso.listo .etiqueta { display: none !important; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono.descanso.listo strong { font-size: .74rem !important; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: normal; text-align: center; line-height: 1.1;
+  color: #ff1f3d !important; text-shadow: 0 0 6px rgba(255, 31, 61, .95), 0 0 16px rgba(255, 31, 61, .7), 0 0 28px rgba(255, 31, 61, .45) !important; animation: v243Neon 1.1s ease-in-out infinite !important; }
+@keyframes v243Neon { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
+@media (prefers-reduced-motion: reduce) { html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono.descanso.listo strong { animation: none !important; } }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono-btns { gap: 6px !important; margin-left: 0 !important; align-items: center; flex: none; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono-btns :is(#btnDescMenos, #btnDescMas) { width: 40px !important; height: 36px !important; border-radius: 11px !important; padding: 0 !important;
+  font: 600 .74rem -apple-system, system-ui, sans-serif !important; color: #eef0f4 !important; background: rgba(255, 255, 255, .07) !important; border: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(255, 255, 255, .14), inset 0 0 0 1px rgba(255, 255, 255, .16) !important; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono-btns #btnDescFin { width: 28px !important; height: 28px !important; border-radius: 50% !important; padding: 0 !important; font-size: .62rem !important;
+  color: #c9ccd3 !important; background: rgba(255, 255, 255, .05) !important; border: 0 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 0 1px rgba(255, 255, 255, .14) !important; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono-btns button:active { transform: scale(.92); }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba #btnVivoTerminar { height: 28px !important; min-height: 0 !important; padding: 0 13px !important; border-radius: 999px !important; flex: none;
+  font: 700 .74rem -apple-system, system-ui, sans-serif !important; letter-spacing: .02em; }
+
+/* ---------- v243 · Las 4 vistas del avatar: más grandes, cuadradas con bordes redondeados, difuminado más suave; la vista elegida brilla en blanco ---------- */
+html body:not(#_):not(#__) #vistaEntrenar .e3d-pista { gap: 8px; }
+html body:not(#_):not(#__) #vistaEntrenar .e3d-mini { flex: 0 1 80px; width: 80px; height: 72px; border-radius: 16px; opacity: .62; }
+html body:not(#_):not(#__) #vistaEntrenar .e3d-mini::before { inset: -5px; border-radius: 20px; filter: blur(7px);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .5), rgba(255, 255, 255, .2) 70%, transparent); }
+html body:not(#_):not(#__) #vistaEntrenar .e3d-mini img { border-radius: 16px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent); mask-composite: intersect; }
+html body:not(#_):not(#__) #vistaEntrenar .e3d-mini.activo { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 18px rgba(255, 255, 255, .35) !important; }
+/* v243 · todo centrado en la misma línea vertical de la barra */
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .barra-sesion,
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .barra-sesion :is(.crono, .crono.descanso, .crono-btns) { align-items: center !important; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .barra-sesion :is(.crono, .crono-btns, button, strong) { margin-top: 0 !important; margin-bottom: 0 !important; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .crono-total strong { line-height: 1 !important; display: block; }
+html body:not(#_):not(#__) #vistaEntrenar .est-arriba .barra-sesion button { display: grid !important; place-items: center; line-height: 1 !important; translate: none !important; }
+html body:not(#_):not(#__) #vistaEntrenar .e3d-mini, html body:not(#_):not(#__) #vistaEntrenar .e3d-mini img { border-radius: 24px; }
+html body:not(#_):not(#__) #vistaEntrenar .e3d-mini::before { border-radius: 28px; }
+
+/* ======================================================================================================================
+   v243 · ENTRENO EN VIVO: todo flota en el ambiente del avatar
+   - la escena 3D se queda fija detrás (sticky) y lo demás pasa por encima; al bajar se atenúa (--k, ver estScroll)
+   - todos los botones y recuadros: cristal líquido transparente, como las letras «Lode» de la bienvenida
+     (cuerpo casi transparente, canto superior iluminado, canto inferior tenue). Sin backdrop-filter en las series:
+     sobre el fondo oscuro no se nota y en el iPhone cuesta; solo lo llevan los pocos botones que van sobre la escena
+   - colores: azul y rojo de LODE en lugar de verde y amarillo
+   ====================================================================================================================== */
+:root { --v-azul: 77, 140, 255; --v-azul-t: #a9c6ff; --v-rojo: 255, 45, 61; --v-rojo-t: #ff9aa3; }
+
+/* --- escena fija detrás --- */
+html body.estudio:not(#_) .est-escena { position: sticky; top: 0; z-index: auto; }
+html body.estudio:not(#_) .est-arriba { z-index: 30; }
+html body.estudio:not(#_) :is(.est-registro, .est-info) { position: relative; z-index: 8; }
+html body.estudio:not(#_) .est-info { padding-bottom: 40px; }
+html body.estudio:not(#_) .est-slot::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #0d0e11; opacity: calc(var(--k, 0) * .5); }
+html body.estudio:not(#_) .est-escena :is(.est-pie, .est-lado, .e3d-tira, .e3d-etiqueta, .e3d-aj-btn) { filter: opacity(calc(1 - var(--k, 0) * 1.8)); }
+html body.estudio:not(#_) .est-escena .e3d-tecnica { opacity: calc(1 - var(--k, 0) * 2.2); }
+html body.estudio:not(#_) .est-escena.est-cubierta :is(.est-pie, .est-lado, .e3d-tira, .e3d-etiqueta, .e3d-aj-btn, .e3d-tecnica) { pointer-events: none; visibility: hidden; transition: visibility 0s .2s; }
+html body.estudio:not(#_) .est-escena.est-cubierta :is(.est-pie, .est-lado, .e3d-tira, .e3d-etiqueta, .e3d-aj-btn, .e3d-tecnica) * { pointer-events: none; }
+
+/* --- receta de cristal líquido --- */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz :is(.est-ico, .unidad-sel, .serie-num, .serie-fila input, .est-ok, .est-borrar, .est-boton,
+  .chips-ej button, .est-caja, .e3d-panel, .e3d-panel button, .caja.coach, .vivo-ajustes > summary),
+html body:not(#_):not(#__):not(#___) #teclado :is(button, .tc-cab) {
+  border: 0 !important; color: #eef0f4;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .035) 42%, rgba(255, 255, 255, .012) 62%, rgba(255, 255, 255, .08) 100%), rgba(12, 13, 17, .28) !important;
+  box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .8), inset 0 -1.2px 0 rgba(255, 255, 255, .26), inset 1.1px 0 0 rgba(255, 255, 255, .3), inset -1.1px 0 0 rgba(255, 255, 255, .3), 0 8px 22px -10px rgba(0, 0, 0, .6) !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .7);
+}
+/* los que van sobre la escena aclaran y avivan lo que hay detrás, como el nombre de la bienvenida */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .est-escena :is(.est-ico, .unidad-sel) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .04) 42%, rgba(255, 255, 255, .015) 62%, rgba(255, 255, 255, .1) 100%) !important;
+  -webkit-backdrop-filter: brightness(1.45) contrast(1.12) saturate(1.3) !important; backdrop-filter: brightness(1.45) contrast(1.12) saturate(1.3) !important;
+}
+/* recuadros grandes: el mismo cristal, más tenue */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz :is(.est-caja, .e3d-panel, .caja.coach) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .02) 30%, rgba(255, 255, 255, .008) 70%, rgba(255, 255, 255, .05) 100%), rgba(12, 13, 17, .3) !important;
+  box-shadow: inset 0 1.2px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(255, 255, 255, .18), inset 1px 0 0 rgba(255, 255, 255, .2), inset -1px 0 0 rgba(255, 255, 255, .2) !important;
+}
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .caja.coach :is(p, li, div) { background: transparent !important; box-shadow: none !important; border-color: rgba(255, 255, 255, .1) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .caja.coach > :is(p, div, ul) > :is(p, li) { background: rgba(255, 255, 255, .03) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 0 0 1px rgba(255, 255, 255, .08) !important; border: 0 !important; }
+/* filas de series: sin caja propia, solo sus botones de cristal flotando */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro .serie-fila { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro .serie-fila.hecha { background: linear-gradient(90deg, rgba(var(--v-azul), .1), rgba(var(--v-azul), .02)) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro .serie-fila input { border-radius: 16px !important; color: #fff !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro .serie-fila input:disabled { opacity: .8; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro :is(.serie-num, .serie-cab) { color: var(--v-azul-t) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro .serie-cab { color: #9aa0ad !important; }
+/* ✓ hecha (azul) y ✕ borrar (rojo) */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro .serie-fila > .est-ok { border-radius: 16px !important; color: var(--v-azul-t) !important;
+  background: linear-gradient(180deg, rgba(var(--v-azul), .3), rgba(var(--v-azul), .06) 55%, rgba(var(--v-azul), .16)) !important;
+  box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .8), inset 0 -1.2px 0 rgba(255, 255, 255, .25), inset 0 0 0 1px rgba(var(--v-azul), .55), 0 0 16px rgba(var(--v-azul), .3) !important;
+  text-shadow: 0 0 10px rgba(var(--v-azul), .9) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro .serie-fila > .est-borrar { border-radius: 16px !important; color: var(--v-rojo-t) !important;
+  box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .7), inset 0 -1.2px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(var(--v-rojo), .4) !important; }
+/* botones de texto: azul para lo principal, rojo para lo que borra */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz :is(.est-boton, .vivo-ajustes > summary) { border-radius: 999px !important; color: #eef0f4 !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .est-boton.acid { color: #fff !important;
+  background: linear-gradient(180deg, rgba(var(--v-azul), .42), rgba(var(--v-azul), .1) 55%, rgba(var(--v-azul), .24)) !important;
+  box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .85), inset 0 -1.2px 0 rgba(255, 255, 255, .3), inset 0 0 0 1px rgba(var(--v-azul), .6), 0 0 18px rgba(var(--v-azul), .28) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .est-boton.peligro { color: var(--v-rojo-t) !important;
+  box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .7), inset 0 -1.2px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(var(--v-rojo), .45) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz :is(.est-boton, .est-ok, .est-borrar, .est-ico, .serie-num, .chips-ej button):active { transform: scale(.95);
+  box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(var(--v-azul), .8), 0 0 18px rgba(var(--v-azul), .45) !important; }
+/* lista de ejercicios del entreno */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .chips-ej button { border-radius: 999px !important; color: #e3e6ec !important; outline: 0 !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .chips-ej button b { color: var(--v-azul-t) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .chips-ej button.activo { color: #fff !important;
+  background: linear-gradient(180deg, rgba(var(--v-azul), .4), rgba(var(--v-azul), .1) 55%, rgba(var(--v-azul), .22)) !important;
+  box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .85), inset 0 -1.2px 0 rgba(255, 255, 255, .3), inset 0 0 0 1px rgba(var(--v-azul), .6), 0 0 16px rgba(var(--v-azul), .3) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .chips-ej button.activo b { color: #fff !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .chips-ej button.completo:not(.activo) { box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .8), inset 0 0 0 1px rgba(var(--v-azul), .5) !important; }
+/* kg / lb */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-lado .unidad-sel { border-radius: 18px !important; overflow: hidden; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-lado .unidad-sel button { background: transparent !important; box-shadow: none !important; border: 0 !important; color: #b6bcc8 !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-lado .unidad-sel button[aria-pressed="true"] { color: #fff !important; background: rgba(var(--v-azul), .3) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 0 0 1px rgba(var(--v-azul), .55) !important; text-shadow: 0 0 10px rgba(var(--v-azul), .9) !important; }
+/* textos de acento: azul */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-nombre small { color: var(--v-azul-t) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .e3d-tecnica > span { color: var(--v-azul-t) !important; text-shadow: 0 0 10px rgba(var(--v-azul), .7) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .e3d-tecnica li::before { background: rgb(var(--v-azul)) !important; box-shadow: 0 0 6px rgba(var(--v-azul), .9) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .e3d-panel button[aria-pressed="true"] { color: #fff !important; box-shadow: inset 0 1.2px 0 rgba(255, 255, 255, .8), inset 0 0 0 1px rgba(var(--v-azul), .6) !important;
+  background: rgba(var(--v-azul), .24) !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .caja.coach { border-left: 0 !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz :is(.est-caja, .caja.coach) :is(h3, h4) { color: #aab1bf !important; }
+/* teclado propio: teclas de cristal, pasos y «Hecha» en azul */
+html body:not(#_):not(#__):not(#___) #teclado { background: linear-gradient(180deg, rgba(20, 22, 28, .78), rgba(10, 11, 14, .92)) !important; }
+html body:not(#_):not(#__):not(#___) #teclado button { border-radius: 16px !important; color: #eef0f4 !important; }
+html body:not(#_):not(#__):not(#___) #teclado .tc-cab { background: none !important; box-shadow: none !important; }
+html body:not(#_):not(#__):not(#___) #teclado .tc-cab output { text-shadow: 0 0 14px rgba(var(--v-azul), .45) !important; }
+html body:not(#_):not(#__):not(#___) #teclado .tc-cab span:last-child { color: var(--v-azul-t) !important; }
+html body:not(#_):not(#__):not(#___) #teclado .tc-pasos button { color: var(--v-azul-t) !important; box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .7), inset 0 -1.2px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(var(--v-azul), .35) !important; }
+html body:not(#_):not(#__):not(#___) #teclado #tcHecha { color: #fff !important;
+  background: linear-gradient(180deg, rgba(var(--v-azul), .7), rgba(var(--v-azul), .35) 55%, rgba(var(--v-azul), .5)) !important;
+  box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .9), inset 0 -1.2px 0 rgba(255, 255, 255, .3), 0 0 20px rgba(var(--v-azul), .45) !important; }
+
+/* --- las 4 vistas: muy redondeadas y con todo el contorno difuminado (máscara --mask-vista, ver mascaraVistas) --- */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .e3d-mini { border-radius: 30px !important; box-shadow: none !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .e3d-mini img { border-radius: 30px;
+  -webkit-mask-image: var(--mask-vista, none); mask-image: var(--mask-vista, none); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-over; mask-composite: add; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .e3d-mini::before { inset: -6px; border-radius: 34px; filter: blur(9px);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .75), rgba(255, 255, 255, .45) 65%, rgba(255, 255, 255, 0)); }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .e3d-mini.activo::before { opacity: .85 !important; }
+/* el video de las ondas del pie no se ve en el entreno en vivo: el ambiente del avatar llega hasta abajo */
+html body.estudio:not(#_) .inicio-pie { display: none; }
+html body.estudio:not(#_) #vistaEntrenar { background: radial-gradient(130% 60% at 50% 18%, #16171b 0%, #111215 45%, #0d0e11 100%) fixed; }
+/* con el teclado abierto la escena (más baja) va por encima de las series, sin atenuar ni ocultar nada */
+html body.estudio.tc-abierto:not(#_) .est-escena { z-index: 9; }
+html body.estudio.tc-abierto:not(#_) .est-slot::after { opacity: 0; }
+html body.estudio.tc-abierto:not(#_) .est-escena .e3d-etiqueta { filter: none; visibility: visible; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .e3d-mini::before { inset: -10px; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .e3d-mini.activo { opacity: 1 !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .estudio-raiz .caja.coach::before { background-image: linear-gradient(90deg, transparent, rgba(var(--v-azul), .85), transparent) !important; box-shadow: 0 0 10px rgba(var(--v-azul), .6) !important; }
+/* la barra va fuera de la escena (la escena sticky es su propio contexto de apilado) y fija arriba: siempre por encima */
+html body.estudio:not(#_) #estArriba { position: fixed; z-index: 40; top: calc(env(safe-area-inset-top, 0px) + 4px); left: max(10px, calc(50vw - 530px)); right: max(10px, calc(50vw - 530px)); }
+/* al bajar, lo que sube se desvanece bajo la barra (velo fijo detrás de ella) */
+html body.estudio:not(#_) #estudio::before { content: ''; position: fixed; z-index: 35; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) + 84px); pointer-events: none;
+  background: linear-gradient(180deg, #0d0e11 0%, rgba(13, 14, 17, .94) 62%, rgba(13, 14, 17, 0) 100%); opacity: 0; transition: opacity .25s; }
+html body.estudio:not(#_) #estudio.est-bajado::before { opacity: 1; }
+html body.estudio.tc-abierto:not(#_) #estudio::before { opacity: 0; }
+
+/* ======================================================================================================================
+   v244 · ENTRENO EN VIVO: escena a pantalla completa, lista de ejercicios sobre las series, kg/lb en horizontal y ajustes 3D a pantalla completa
+   ====================================================================================================================== */
+/* el lienzo 3D baja hasta el final de la pantalla: sin difuminado oscuro, el piso del ambiente sigue detrás de las series.
+   --ext = lo que baja por debajo de la escena; la etiqueta del peso, ⚙ y la técnica se quedan donde estaban */
+html body.estudio:not(#_) .est-escena { --ext: max(0px, calc(100vh - max(470px, calc(env(safe-area-inset-top, 0px) + 64svh)))); }
+@supports (height: 1lvh) { html body.estudio:not(#_) .est-escena { --ext: max(0px, calc(100lvh - max(470px, calc(env(safe-area-inset-top, 0px) + 64svh)))); } }
+html body.estudio.tc-abierto:not(#_) .est-escena { --ext: 0px; }
+html body.estudio:not(#_) .est-escena > .est-slot { bottom: calc(-1 * var(--ext)); }
+html body.estudio:not(#_) .est-escena .est-velo { display: none; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-escena .e3d-etiqueta { bottom: calc(1px + var(--ext, 0px)); }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-escena .est-slot .e3d-aj-btn { bottom: var(--ext, 0px); }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-escena .e3d-tecnica { bottom: calc(64px + var(--ext, 0px)); }
+/* el fondo de la página continúa el color del ambiente 3D (#121316) */
+html body.estudio:not(#_) #vistaEntrenar { background: #121316 !important; }
+html body.estudio:not(#_) { background: #121316; }
+
+/* sin nombre ni flechas arriba: solo el contador «1 / 6» en la esquina; sin los botones de lista y reemplazar */
+html body.estudio:not(#_) .est-pie :is(#estAnt, #estSig), html body.estudio:not(#_) .est-nombre b, html body.estudio:not(#_) :is(#estLista, #estCambiar) { display: none !important; }
+html body.estudio:not(#_) .est-pie { right: auto; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-nombre { padding: 0 4px; flex: none; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-nombre small { display: inline-block; font: 700 .8rem var(--mono, ui-monospace, monospace); letter-spacing: .12em; }
+
+/* kg / lb en horizontal: una píldora azul que se desliza al cambiar */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-lado .unidad-sel { position: relative; display: grid !important; grid-template-columns: 1fr 1fr; width: 96px; height: 36px; padding: 3px !important; gap: 0 !important; border-radius: 999px !important; overflow: hidden; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-lado .unidad-sel::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(var(--v-azul), .62), rgba(var(--v-azul), .3) 55%, rgba(var(--v-azul), .46));
+  box-shadow: inset 0 1.2px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(255, 255, 255, .25), 0 0 14px rgba(var(--v-azul), .45);
+  transition: transform .42s cubic-bezier(.3, 1.45, .5, 1); }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-lado .unidad-sel:has(#uniLb[aria-pressed="true"])::before { transform: translateX(100%); }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-lado .unidad-sel button { position: relative; z-index: 1; width: auto !important; height: 100% !important; border-radius: 999px !important; font: 700 .7rem -apple-system, system-ui, sans-serif !important; letter-spacing: .08em;
+  background: transparent !important; box-shadow: none !important; color: #aeb4c0 !important; transition: color .3s; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-lado .unidad-sel button[aria-pressed="true"] { color: #fff !important; background: transparent !important; box-shadow: none !important; text-shadow: 0 1px 6px rgba(0, 0, 0, .5) !important; }
+
+/* lista de ejercicios justo encima de las series: nombre completo, se desliza y el del centro es el actual */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro #vivoChips { position: relative; display: flex; gap: 8px; margin: 0 calc(-1 * max(12px, calc(50vw - 50%))) 10px; padding: 6px max(12px, calc(50vw - 50%)) 8px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro #vivoChips::-webkit-scrollbar { display: none; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro #vivoChips::before, html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro #vivoChips::after { content: ''; flex: 0 0 calc(50% - 90px); }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro #vivoChips button { flex: none; scroll-snap-align: center; max-width: 82vw; white-space: normal; text-align: center; line-height: 1.2; min-height: 40px; padding: 8px 16px !important; font: 600 .84rem -apple-system, system-ui, sans-serif !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro #vivoChips button.activo { font-size: .92rem !important; }
+
+/* ajustes de la vista 3D a pantalla completa: recuadro flotante, se desliza por dentro, ✕ arriba a la izquierda */
+html.panel3d-abierto, html.panel3d-abierto body { overflow: hidden; }
+html body:not(#_):not(#__):not(#___) #e3dPanel.e3d-pleno { position: fixed; z-index: 1000; margin: 0; display: grid; align-content: start; gap: 16px;
+  top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); left: 10px; right: 10px; max-width: 620px; margin-inline: auto;
+  padding: 70px 18px 28px; border-radius: 30px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; color: #eef0f4;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02) 30%, rgba(255, 255, 255, .03)), rgba(14, 15, 19, .86) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); border: 0 !important;
+  box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(255, 255, 255, .15), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 0 0 100vmax rgba(0, 0, 0, .55), 0 30px 60px rgba(0, 0, 0, .6) !important;
+  animation: panel3dEntra .32s cubic-bezier(.2, .9, .3, 1.1) both; }
+@keyframes panel3dEntra { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html body #e3dPanel.e3d-pleno { animation: none; } }
+html body #e3dPanel.e3d-pleno h4 { font-size: 1.15rem; margin: 0; }
+html body #e3dPanel.e3d-pleno .fila { gap: 8px; }
+html body #e3dPanel.e3d-pleno .fila > span { font-size: .8rem; color: #aab1bf; margin-bottom: 2px; }
+html body #e3dPanel.e3d-pleno button { min-height: 36px; padding: 8px 14px; border-radius: 999px; font: 600 .8rem -apple-system, system-ui, sans-serif; color: #eef0f4; border: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .035) 45%, rgba(255, 255, 255, .08)), rgba(12, 13, 17, .3);
+  box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .75), inset 0 -1.2px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .14); }
+html body #e3dPanel.e3d-pleno button[aria-pressed="true"] { color: #fff; background: rgba(var(--v-azul), .32); box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .8), inset 0 0 0 1px rgba(var(--v-azul), .65), 0 0 14px rgba(var(--v-azul), .35); }
+html body #e3dPanel.e3d-pleno .e3d-quitar { color: var(--v-rojo-t); }
+html body #e3dPanel.e3d-pleno input { min-height: 36px; border-radius: 999px; padding: 0 12px; border: 0; color: #fff; background: rgba(255, 255, 255, .06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(255, 255, 255, .16); }
+html body #e3dPanel .e3d-cerrar { display: none; }
+html body:not(#_) #e3dPanel.e3d-pleno .e3d-cerrar { display: grid; place-items: center; position: sticky; z-index: 2; top: -56px; margin: -56px 0 0 -4px; width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 50%; font-size: .95rem; justify-self: start; }
+html body:not(#_):not(#__) #e3dPanel.e3d-pleno .e3d-cerrar:focus, html body:not(#_):not(#__) #e3dPanel.e3d-pleno .e3d-cerrar:focus-visible { outline: 0 !important; }
+html body:not(#_):not(#__) #e3dPanel.e3d-pleno .e3d-cerrar:focus-visible { box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .75), inset 0 0 0 1.5px rgba(var(--v-azul), .9), 0 0 14px rgba(var(--v-azul), .5) !important; }
+
+/* v245 · «Ajustes de ejercicio» va justo debajo de las series y de sus botones; sin el recuadro «Siguiente» */
+html body.estudio:not(#_) #estSiguiente { display: none !important; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro #vivoAjustes { margin: 10px 0 4px; }
+/* con la animación 3D no se ve la ficha antigua (dibujo y músculos), que asomaba detrás de las series */
+html body:not(#_):not(#__):not(#___) .est-slot > .escena3d:not([hidden]) ~ :is(.como-fila, .vista-previa) { display: none !important; }
+/* v246 · kg / lb: cada texto centrado en su mitad (estaban pegados a la derecha); text-indent compensa el espacio final de letter-spacing */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-lado .unidad-sel button { display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; padding: 0 !important; margin: 0 !important; min-width: 0 !important; text-indent: .08em; line-height: 1 !important; }
+/* sin «Siguiente →» ni la flecha ← al final del estudio: se cambia de ejercicio desde la lista de arriba */
+html body.estudio:not(#_) #estInfo .vivo-nav { display: none !important; }
+/* v246 · «Cargar la rutina recomendada» solo sin rutinas guardadas (el hidden lo pone textoBtnEjemplos) */
+#btnEjemplos[hidden] { display: none !important; }
+/* v246 · «Crear rutina personalizada» (Entreno) y «Crear plan de nutrición personalizado» (Nutrición): botón chico y discreto;
+   al tocarlo aparece debajo «Contactar» en verde WhatsApp, que abre el chat de Alejandro con el mensaje de la app */
+.pers { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 18px auto 6px; }
+.pers-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+  font: 500 .82rem -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: .01em; color: #b9bfcb;
+  background: rgba(255, 255, 255, .035); border: 1px dashed rgba(255, 255, 255, .22); box-shadow: none; -webkit-tap-highlight-color: transparent; transition: color .2s, border-color .2s, background .2s; }
+.pers-btn i { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .3s; }
+.pers.abierto .pers-btn { color: #fff; border-color: rgba(255, 255, 255, .4); background: rgba(255, 255, 255, .07); }
+.pers.abierto .pers-btn i { transform: translateY(2px) rotate(225deg); }
+.pers-wa { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 10px 26px; border-radius: 999px; text-decoration: none;
+  font: 700 .98rem -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: #fff; background: linear-gradient(180deg, #2fe274, #1fb457);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 22px -8px rgba(37, 211, 102, .8); -webkit-tap-highlight-color: transparent; }
+.pers-wa[hidden] { display: none !important; }
+.pers-wa svg { width: 22px; height: 22px; }
+.pers-wa:active { transform: scale(.96); }
+.pers-wa.entra { animation: persEntra .42s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes persEntra { from { opacity: 0; transform: translateY(-8px) scale(.92); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pers-wa.entra { animation: none; } }
+
+
+/* ---------- v246 · Frecuencia por músculo en 3D (referencia de Alejandro): cápsulas brillantes de blanco a rojo según los días,
+   pegadas una sobre otra, con nombre y muestra de color a la izquierda, eje vertical y eje de abajo con marcas; todo flota sobre un fondo oscuro.
+   El ancho lo anima el mismo bucle de siempre (--p, de 0 a lo lleno). Vacía: una bola blanca pegada al eje. ---------- */
+html body:not(#_):not(#__):not(#___) #vistaProgreso .frec-caja { position: relative; isolation: isolate; overflow: hidden; padding: 22px 14px 16px; border-radius: 26px;
+  background: radial-gradient(85% 60% at 55% 42%, #202125 0%, #121316 55%, #08080a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .05), 0 22px 44px -18px rgba(0, 0, 0, .9); }
+/* título: «FRECUENCIA» solo en contorno blanco y «POR MÚSCULO» blanco, centrados */
+html body:not(#_):not(#__):not(#___) #vistaProgreso .frec-caja > h3.f3-tit { display: grid; justify-items: center; gap: 7px; margin: 0 0 20px; text-align: center; text-transform: uppercase;
+  font-family: 'Archivo Ancha', 'Arial Black', Impact, sans-serif; font-weight: 900; font-stretch: 125%; line-height: 1; background: none; filter: none; }
+.f3-tit .f3-t1 { font-size: clamp(27px, 8.6vw, 40px); letter-spacing: .03em; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.2px #fff; }
+.f3-tit .f3-t2 { font-size: clamp(12px, 3.7vw, 16px); letter-spacing: .34em; padding-left: .34em; color: #fff; -webkit-text-fill-color: #fff; }
+/* rejilla: nombres | eje | barras */
+#chartMusculos.f3 { --h: 26px; --et: 112px; position: relative; display: grid; gap: 0; padding-left: 0; }
+#chartMusculos.f3::before { content: ''; position: absolute; left: calc(var(--et) + 6px); top: -6px; bottom: 44px; width: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, #8d8e92, #e9e9ec 45%, #9a9b9f); box-shadow: 0 0 6px rgba(0, 0, 0, .6); }
+.f3-fila { display: grid; grid-template-columns: var(--et) 1fr; column-gap: 14px; align-items: center; height: var(--h); }
+.f3-etq { display: grid; justify-items: end; gap: 1px; min-width: 0; }
+.f3-nom { max-width: 100%; white-space: nowrap; padding-top: 2px; font: 600 8.4px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  letter-spacing: .05em; text-transform: uppercase; color: rgba(255, 255, 255, .9); }
+.f3-mues { display: block; width: 22px; height: 3px; border-radius: 1px; background: var(--c); box-shadow: 0 0 4px rgba(0, 0, 0, .5); }
+.f3-riel { position: relative; height: 100%; padding-right: 46px; contain: layout style; }
+/* la cápsula: borde plano en el eje, punta redonda, luz arriba y sombra abajo (cilindro) */
+.f3-barra { --p: 0; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--h) + (100% - 46px - var(--h)) * var(--p));
+  border-radius: 0 999px 999px 0; background-color: var(--c);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .55) 16%, rgba(255, 255, 255, .22) 30%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .08) 62%, rgba(0, 0, 0, .3) 86%, rgba(0, 0, 0, .46) 100%);
+  box-shadow: inset -5px 0 7px -3px rgba(0, 0, 0, .35), inset 0 -1px 1px rgba(0, 0, 0, .25), 0 7px 9px -5px rgba(0, 0, 0, .75), 0 2px 3px rgba(0, 0, 0, .35);
+  will-change: width; }
+/* brillo de la punta redonda */
+.f3-barra::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: var(--h); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 54% 40%, rgba(255, 255, 255, .55) 0, rgba(255, 255, 255, .18) 18%, rgba(255, 255, 255, 0) 34%); }
+/* cada cápsula tapa un poco la de abajo con su sombra, como en la referencia: la de arriba va encima */
+.f3-fila:nth-child(1) { z-index: 30; } .f3-fila:nth-child(2) { z-index: 29; } .f3-fila:nth-child(3) { z-index: 28; } .f3-fila:nth-child(4) { z-index: 27; }
+.f3-fila:nth-child(5) { z-index: 26; } .f3-fila:nth-child(6) { z-index: 25; } .f3-fila:nth-child(7) { z-index: 24; } .f3-fila:nth-child(8) { z-index: 23; }
+.f3-fila:nth-child(9) { z-index: 22; } .f3-fila:nth-child(10) { z-index: 21; } .f3-fila:nth-child(11) { z-index: 20; } .f3-fila:nth-child(12) { z-index: 19; }
+.f3-fila:nth-child(13) { z-index: 18; } .f3-fila:nth-child(14) { z-index: 17; } .f3-fila:nth-child(15) { z-index: 16; } .f3-fila:nth-child(16) { z-index: 15; }
+.f3-fila:nth-child(17) { z-index: 14; } .f3-fila:nth-child(18) { z-index: 13; } .f3-fila:nth-child(19) { z-index: 12; } .f3-fila:nth-child(20) { z-index: 11; }
+.f3-fila { position: relative; }
+/* vacía: una bola blanca pegada al eje */
+.f3-barra.vacia { width: var(--h); border-radius: 50%; transform: scale(.62); transform-origin: 30% 50%; }
+.f3-val { position: absolute; left: calc(100% + 7px); top: 50%; transform: translateY(-50%); white-space: nowrap; font: 600 10px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: rgba(255, 255, 255, .78); font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+.f3-barra.vacia .f3-val { transform: translateY(-50%) scale(1.6); transform-origin: 0 50%; color: rgba(255, 255, 255, .4); left: calc(100% + 4px); }
+/* eje de abajo */
+.f3-eje { display: grid; grid-template-columns: var(--et) 1fr; column-gap: 14px; margin-top: 12px; }
+.f3-eje > b { grid-column: 2; display: block; height: 3px; margin-right: 46px; border-radius: 2px; background: linear-gradient(180deg, #e9e9ec, #8d8e92); box-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.f3-marcas { grid-column: 2; display: flex; justify-content: space-between; margin: 8px 46px 0 0; }
+.f3-marcas i { display: block; width: 1.5px; height: 7px; background: rgba(255, 255, 255, .55); }
+.f3-nums { grid-column: 2; display: flex; justify-content: space-between; margin: 6px 46px 0 0; font: 400 11px/1 Georgia, "Times New Roman", serif; color: rgba(255, 255, 255, .8); }
+.f3-nums span:first-child { transform: translateX(-35%); } .f3-nums span:last-child { transform: translateX(35%); white-space: nowrap; }
+@media (min-width: 481px) { #chartMusculos.f3 { --h: 30px; --et: 140px; } .f3-nom { font-size: 10px; } }
+
+/* ======================================================================================================================
+   v254 · PESO EN LA ANIMACIÓN: tocas la barra, la mancuerna o las placas, la cámara se acerca y ahí eliges el peso
+   ====================================================================================================================== */
+/* filas: el peso es texto, sin recuadro */
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .serie-fila > .serie-peso { min-width: 0; min-height: 44px; margin: 0; padding: 0 4px; border: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  font: 600 1.05rem/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; text-align: center; color: #eef0f4; white-space: nowrap; cursor: pointer; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .serie-fila > .serie-peso.vacio { color: #9aa0ad; font-weight: 500; font-size: .92rem; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .serie-fila > .serie-peso:disabled { opacity: 1; color: #c9d6f2; cursor: default; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-registro .serie-cab > span:nth-child(3) { text-align: center; }
+
+/* pista sobre el equipo: punto que late y texto corto */
+.peso-pista { position: absolute; z-index: 4; left: 0; top: 0; width: 0; height: 0; min-height: 0; padding: 0; border: 0; background: none; will-change: transform; }
+.peso-pista[hidden] { display: none; }
+.peso-pista i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: rgba(var(--v-azul), .55); box-shadow: 0 0 16px rgba(var(--v-azul), .9); animation: pesoLate 1.9s ease-in-out infinite; }
+.peso-pista span { position: absolute; left: 20px; top: -17px; height: 34px; padding: 0 14px; border-radius: 999px; white-space: nowrap; font: 600 .82rem/34px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: #fff;
+  background: linear-gradient(180deg, rgba(var(--v-azul), .62), rgba(var(--v-azul), .34) 55%, rgba(var(--v-azul), .5)); box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .8), 0 6px 18px -6px rgba(0, 0, 0, .7); text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.peso-pista.izq span { left: auto; right: 20px; }
+@keyframes pesoLate { 0%, 100% { transform: scale(.82); } 50% { transform: scale(1.12); } }
+html body.estudio:not(#_) .est-escena .peso-pista { filter: opacity(calc(1 - var(--k, 0) * 2.4)); }
+html body.estudio:not(#_) .est-escena.est-cubierta .peso-pista, body.tc-abierto .peso-pista { visibility: hidden; }
+html body:not(#_):not(#__):not(#___) #vistaEntrenar .est-escena .e3d-etiqueta { pointer-events: auto; cursor: pointer; }
+
+/* con el peso abierto solo quedan la escena, la barra de arriba y el recuadro */
+html body.peso3d:not(#_):not(#__):not(#___) :is(.est-registro, .est-info, .est-pie, .est-lado, .e3d-tira, .e3d-tecnica, .e3d-etiqueta, .e3d-aj-btn, #miniVivo) { visibility: hidden !important; pointer-events: none !important; }
+html body.peso3d:not(#_):not(#__):not(#___) :is(.est-registro, .est-info) * { visibility: hidden !important; }
+@media not all and (min-width: 960px) { html body.peso3d:not(#_) .tabs { visibility: hidden; } }
+.peso-vivo { position: fixed; z-index: 38; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.peso-vivo[hidden] { display: none; }
+.peso-vivo.pila { cursor: ns-resize; }
+.pv-series { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 66px); display: flex; align-items: center; gap: 4px; box-sizing: border-box; width: max-content; max-width: calc(100vw - 20px); margin: 0 auto; padding: 4px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; border-radius: 999px; background: rgba(14, 16, 21, .8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.pv-series::-webkit-scrollbar { display: none; } .pv-series:empty { height: 0; padding: 0; box-shadow: none; }
+.pv-series button { flex: none; } .pv-series span { margin: 0 4px 0 12px; }
+.pv-series span, .pv-paso span { font: 500 .82rem/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: #b4bac6; margin-right: 4px; }
+html body:not(#_):not(#__):not(#___) .peso-vivo :is(.pv-series, .pv-paso) button { min-width: 40px; min-height: 0; height: 36px; padding: 0 13px; border: 0 !important; border-radius: 999px !important; font: 600 .86rem/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  letter-spacing: 0; text-transform: none; color: #dfe3ea !important; background: rgba(255, 255, 255, .09) !important; box-shadow: inset 0 1.2px 0 rgba(255, 255, 255, .45) !important; cursor: pointer; }
+html body:not(#_):not(#__):not(#___) .peso-vivo :is(.pv-series, .pv-paso) button[aria-pressed="true"] { color: #fff !important; background: linear-gradient(180deg, rgba(var(--v-azul), .75), rgba(var(--v-azul), .4) 55%, rgba(var(--v-azul), .6)) !important;
+  box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .8), 0 0 16px rgba(var(--v-azul), .4) !important; }
+.pv-caja { position: absolute; left: 50%; bottom: calc(var(--tec, 0px) + 12px); width: min(320px, calc(100vw - 32px)); margin-left: calc(min(320px, 100vw - 32px) / -2); padding: 10px 12px 12px 20px; box-sizing: border-box; border-radius: 28px; cursor: default;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .04) 42%, rgba(255, 255, 255, .08)), rgba(17, 19, 25, .72); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .75), inset 0 -1.2px 0 rgba(255, 255, 255, .2), 0 22px 50px -16px rgba(0, 0, 0, .85); animation: pvSale .5s cubic-bezier(.2, 1.1, .35, 1) .28s both; }
+.peso-vivo.pila .pv-caja { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
+@keyframes pvSale { from { opacity: 0; transform: translateY(-46px) scale(.72); } to { opacity: 1; transform: none; } }
+.pv-linea { display: flex; align-items: baseline; gap: 8px; }
+html body:not(#_):not(#__):not(#___) .pv-valor { flex: 1 1 0; width: 0; min-width: 0; height: 56px; min-height: 0; margin: 0; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; outline: 0; text-align: right;
+  font: 700 3.1rem/56px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: #fff !important; caret-color: transparent; cursor: text; }
+html body:not(#_):not(#__):not(#___) .pv-valor::placeholder { color: rgba(255, 255, 255, .32); opacity: 1; }
+html body:not(#_):not(#__):not(#___) .pv-valor { text-shadow: none !important; }
+.pv-ud { flex: 1 1 0; font: 600 1.15rem/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: var(--v-azul-t); }
+html body:not(#_):not(#__):not(#___) .pv-listo { align-self: center; flex: none; display: grid; place-items: center; width: 48px; height: 48px; min-height: 0; padding: 0; border: 0 !important; border-radius: 50% !important; color: #fff; cursor: pointer;
+  background: linear-gradient(180deg, rgba(var(--v-azul), .95), rgba(var(--v-azul), .6)) !important; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .85), 0 0 20px rgba(var(--v-azul), .5) !important; }
+.pv-listo svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.pv-det { margin: 2px 8px 0 0; text-align: center; font: 500 .84rem/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: #c3c9d4; }
+.pv-det.aviso { color: #ffc2c7; }
+.pv-paso { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 10px 8px 0 0; } .pv-paso:empty { display: none; }
+/* v262 · «Peso personalizado»: cualquier número, con decimales */
+html body:not(#_):not(#__):not(#___) .pv-otro { display: block; width: calc(100% - 8px); height: 40px; min-height: 0; margin: 10px 8px 0 0; padding: 0 14px; border: 0 !important; border-radius: 999px !important; font: 600 .9rem/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  letter-spacing: 0; text-transform: none; color: #fff !important; background: rgba(var(--v-azul), .26) !important; box-shadow: inset 0 1.2px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(var(--v-azul), .45) !important; cursor: pointer; }
+.peso-vivo.pila.escribe .pv-caja { bottom: calc(var(--tec, 0px) + 12px); }
+/* sin 3D no hay acercamiento: se oscurece lo de detrás */
+.peso-vivo.sin3d { background: rgba(8, 9, 12, .55); }
+/* teclado dentro de este modo: sin su cabecera ni sus botones (el valor y ✓ están en el recuadro) */
+html body.peso3d:not(#_):not(#__):not(#___) #teclado :is(.tc-cab, .tc-acc) { display: none !important; }
+@media (max-height: 740px) { html body.peso3d:not(#_) #teclado .tc-teclas button { height: 40px; }
+  html body:not(#_):not(#__):not(#___) .pv-otro { height: 34px; margin-top: 7px; } .pv-caja { padding-top: 4px; padding-bottom: 9px; } }
+@media (prefers-reduced-motion: reduce) { .peso-pista i { animation: none; } }
