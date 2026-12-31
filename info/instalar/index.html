@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lode: de qué trata</title>
+<link rel="icon" href="../../icono-192.png">
+<link rel="canonical" href="https://lode-fit.github.io/info/instalar/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Qué es Lode, qué les ofrece a usuarios y entrenadores, y cómo tenerla en iPhone y Android.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lode-fit.github.io/info/instalar/">
+<meta property="og:title" content="Lode: de qué trata">
+<meta property="og:description" content="Qué es Lode, qué les ofrece a usuarios y entrenadores, y cómo tenerla en iPhone y Android.">
+<meta property="og:image" content="https://lode-fit.github.io/info/instalar/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="titulos.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="texto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="three.js"><link rel="modulepreload" href="escena.js"><link rel="modulepreload" href="letras.js">
+<link rel="stylesheet" href="estilo.css">
+<script>
+/* Mientras llega la escena solo se ve la portada: así la página no cambia de largo bajo el dedo. Si tarda demasiado, sigue la versión plana. */
+(function (h) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  h.classList.add('cargando');
+  window.lodeLista = function () { clearTimeout(t); h.classList.remove('cargando'); };
+  window.lodeSinEscena = function () { window.lodeLista(); document.querySelectorAll('video').forEach(function (v) { v.controls = true; }); };
+  var t = setTimeout(function () { window.lodeTarde = true; window.lodeLista(); }, 9000);
+})(document.documentElement);
+</script>
+</head>
+<body>
+<canvas id="lienzo" aria-hidden="true"></canvas>
+<a class="marca" href="#inicio" aria-label="Lode, volver al inicio"><img src="logo-letras-o.webp" width="605" height="202" alt=""></a>
+
+<main>
+<section class="cap" id="inicio">
+  <div class="fijo">
+    <img class="logo" src="logo-letras-o.webp" width="605" height="202" alt="Lode">
+    <h1>¿De qué trata Lode?</h1>
+  </div>
+</section>
+
+<section class="cap" id="historia">
+  <div class="fijo">
+    <div class="turnos">
+      <div class="turno"><p>Lode es una app creada por Alejandro Mendoza con el propósito de que el usuario sienta una experiencia completamente diferente al momento de registrar sus entrenamientos.</p></div>
+      <div class="turno"><p>Lode no es solo una app pensada para el usuario: también ofrece un perfil de administrador para cada entrenador o gimnasio. De esta forma pueden tener un resumen de las actividades fitness de sus clientes, lo que hace su trabajo mucho más sencillo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cap" id="telefono">
+  <div class="fijo">
+    <h2 class="tema">¿Qué te ofrece Lode?</h2>
+    <div class="turnos">
+      <div class="turno"><h3>Animación<br>3D</h3><p>de cada ejercicio.</p>
+        <video src="sentadilla.mp4" poster="sentadilla.webp" muted loop playsinline preload="none" aria-label="Sentadilla en 3D con el peso real de la serie"></video></div>
+      <div class="turno"><h3>Gráficas</h3><p>y resumen de tu progreso.</p>
+        <video src="graf.mp4" poster="graf.webp" muted loop playsinline preload="none" aria-label="Gráficas de volumen semanal y progresión por ejercicio"></video></div>
+      <div class="turno"><h3>Tus<br>colores</h3><p>Personaliza tu mapa corporal y tu perfil público.</p>
+        <video src="mapa.mp4" poster="mapa.webp" muted loop playsinline preload="none" aria-label="El mapa corporal enciende los músculos trabajados"></video></div>
+      <div class="turno"><h3>Nutrición</h3><p>Una pestaña para ver los nutrientes que necesitas al día, según tu objetivo y tus datos personales.</p>
+        <video src="nutri.mp4" poster="nutri.webp" muted loop playsinline preload="none" aria-label="Se escribe una comida y la app calcula sus calorías y nutrientes"></video></div>
+    </div>
+  </div>
+</section>
+
+<section class="cap" id="barra">
+  <div class="fijo">
+    <div class="turnos peso">
+      <div class="turno"><h3>4 vistas</h3><p>de referencia de cada ejercicio.</p></div>
+      <div class="turno"><h3>Perfiles<br>públicos</h3><p>para atletas de la app.</p></div>
+      <div class="turno"><h3>Hasta 20<br>rutinas</h3></div>
+      <div class="turno"><h3>Ejercicios<br>ilimitados</h3><p>creados por ti.</p></div>
+      <div class="turno"><h3>Récords</h3><p>de peso o repeticiones.</p></div>
+      <div class="turno"><h3>Coach<br>en vivo</h3></div>
+    </div>
+  </div>
+</section>
+
+<section class="cap" id="entrenadores">
+  <div class="fijo">
+    <h2 class="tema">¿Qué ofrece Lode para los entrenadores?</h2>
+    <div class="turnos">
+      <div class="turno"><p>Lode facilita en gran manera el trabajo de los entrenadores y gimnasios. Les da un perfil de administrador con los datos ordenados de los clientes que acepten compartir sus entrenamientos, para que puedan identificar quién está siguiendo su rutina.</p>
+        <img src="panel.webp" width="585" height="1266" loading="lazy" alt="Panel de entrenador: resumen de la semana y quién necesita atención"></div>
+      <div class="turno"><p>A los gimnasios les permite ver quién registró entrenamientos en Lode y cuántos días, como referencia para definir una tarifa más específica para cada cliente.</p>
+        <img src="usuarios.webp" width="585" height="1266" loading="lazy" alt="Lista de usuarios del entrenador con su estado"></div>
+    </div>
+    <p class="nota">Las personas y los datos de las pantallas son inventados.</p>
+  </div>
+</section>
+
+<section class="cap" id="final">
+  <div class="fijo">
+    <h2>iPhone<br>y Android</h2>
+    <p class="fecha">A partir del 1 de enero de 2027.</p>
+    <a class="boton" id="instalar" href="https://lode-fit.github.io/instalar.html" hidden>Instalar Lode</a>
+  </div>
+</section>
+
+<section id="detalles">
+  <p>La app aún no está en App Store ni en Play Store por temas de una inversión que todavía no es posible, pero es compatible con celular, tablet o laptop mediante una instalación simple en un formato llamado PWA.</p>
+  <p>Una vez instalada, es posible registrar tus entrenamientos sin conexión a internet.</p>
+  <p>El creador agradece tus críticas constructivas y recomendaciones, ya que la app sigue en constante mejora.</p>
+</section>
+</main>
+
+<script>
+/* El botón de instalar aparece solo desde el 1 de enero de 2027, hora de Chihuahua. */
+document.getElementById('instalar').hidden = Date.now() < Date.parse('2027-01-01T00:00:00-06:00');
+</script>
+<script type="module" src="app.js" onerror="window.lodeSinEscena&&lodeSinEscena()"></script>
+</body>
+</html>

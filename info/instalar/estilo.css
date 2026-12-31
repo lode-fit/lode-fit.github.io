@@ -1,0 +1,83 @@
+/* LODE · página de presentación.
+   Unbounded (de 200 a 900 de grosor) para títulos: la letra engorda conforme se carga la barra. Montserrat, la de la app, para leer.
+   Sin JavaScript, sin WebGL o con «reducir movimiento» se ve la versión plana (la de aquí arriba);
+   con la escena encendida, <html> lleva la clase «vivo». */
+@font-face{font-family:Titulos;src:url(titulos.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:Mont;src:url(texto.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--lado:clamp(20px,5vw,72px);--sale:cubic-bezier(.2,.8,.2,1);color-scheme:dark}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{--brillo:120 160 255;background:#000;overflow-x:clip;-webkit-text-size-adjust:100%}
+body{font:450 17px/1.55 Mont,system-ui,sans-serif;color:#fff;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Titulos,Mont,system-ui,sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(36px,11.2vw,104px)}
+h2{font-size:clamp(32px,10vw,88px)}
+h3{font-size:clamp(36px,11.4vw,92px)}
+img,video,canvas{display:block}
+a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:6px}
+#lienzo,.marca{display:none}
+
+/* ---------- versión plana ---------- */
+section{padding:64px var(--lado)}
+#inicio{background:linear-gradient(160deg,#0a1a6b,#000 45%,#4a0612)}
+.logo{width:min(70vw,420px);height:auto;margin-bottom:38vh}
+#telefono{background:#0f2bb0}#barra{background:#000}#entrenadores{background:#8f0d20}#final{background:#3d1290}#detalles{background:#0b0418}
+p{max-width:58ch}
+.turno+.turno{margin-top:44px}
+.tema{margin-bottom:36px}
+.turno h3+p{margin-top:12px}
+.turno video,.turno img{width:min(68vw,280px);height:auto;border-radius:28px;margin-top:22px;background:#000}
+.nota{font-size:13px;margin-top:20px}
+.fecha{margin:16px 0 24px;font-size:19px}
+#detalles p+p{margin-top:1em}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 30px;border-radius:29px;background:#fff;color:#2a0b6e;font-weight:700;font-size:18px;text-decoration:none;transition:transform .3s var(--sale)}
+.boton:active{transform:scale(.95)}.boton[hidden]{display:none}
+
+/* ---------- mientras carga ---------- */
+.cargando main{height:100vh;height:100svh;overflow:hidden}
+.cargando #inicio{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:clamp(28px,5svh,56px)}
+.cargando #inicio .fijo{display:contents}.cargando .logo{width:min(84vw,460px);margin:6svh 0 0;animation:late 1.5s ease-in-out infinite alternate}
+@keyframes late{from{opacity:.35}}
+
+/* ---------- con la escena ---------- */
+.vivo #lienzo{display:block;position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;touch-action:pan-y}
+.vivo main{position:relative;z-index:1;pointer-events:none}.vivo main a{pointer-events:auto}
+.vivo section{padding:0;background:none!important}
+.vivo .cap{position:relative}
+.vivo .fijo{position:sticky;top:0;height:100vh;height:100svh;padding:0 var(--lado) clamp(28px,5svh,56px);display:flex;flex-direction:column;justify-content:flex-end}
+.vivo #inicio{height:115svh}.vivo #historia{height:500svh}.vivo #telefono{height:640svh}.vivo #barra{height:580svh}.vivo #entrenadores{height:420svh}.vivo #final{height:230svh}
+.vivo .logo{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.vivo .marca{display:block;position:fixed;z-index:5;left:var(--lado);top:18px;padding:8px 0;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .4s,transform .5s var(--sale),visibility .4s}
+.vivo .marca.sale{opacity:1;visibility:visible;transform:none}.marca img{width:92px;height:auto}
+.vivo .turnos{display:grid;align-items:end}
+.vivo .turno{grid-area:1/1;margin:0!important}
+.vivo .turno video,.vivo .turno img{position:fixed;left:0;top:0;width:2px;height:2px;min-height:0;border-radius:0;margin:0;opacity:.01;pointer-events:none}
+/* letras y palabras: las mueve letras.js */
+.partido .renglon{display:block}.partido .voz{display:inline-block;white-space:nowrap}
+.partido .letra,.partido .palabra{display:inline-block;transform-origin:50% 90%}
+.partido.activo .letra{will-change:transform,opacity}
+.vivo .partido{opacity:0}  /* sin visibility: así el lector de pantalla encuentra todo el texto */
+.vivo .turno h3+p{margin-top:10px}
+.vivo .turno p,.vivo .fecha{font-size:clamp(17px,min(5vw,2.5svh),24px);line-height:1.38;font-weight:600}
+.vivo #historia p{font-size:clamp(18px,min(6.3vw,2.95svh),34px);line-height:1.3;font-weight:700;letter-spacing:-.01em}
+.vivo #entrenadores .turno p{font-size:clamp(16px,min(4.9vw,2.35svh),26px)}
+.vivo .tema{position:absolute;left:var(--lado);right:var(--lado);bottom:clamp(28px,5svh,56px);margin:0;font-size:clamp(34px,min(12.4vw,8svh),96px)}
+.vivo .nota{position:absolute;left:var(--lado);bottom:10px;margin:0;opacity:.72;font-size:12px}
+.vivo #entrenadores .fijo{padding-bottom:clamp(38px,6svh,60px)}
+.vivo #entrenadores .tema{font-size:clamp(29px,min(9.6vw,6.4svh),76px)}
+.vivo #final .fijo{align-items:flex-start}
+/* sin fondo opaco: con uno, Chrome dejaba de pintar el lienzo que queda arriba */
+.vivo #detalles{padding:56px var(--lado) 72px;background:linear-gradient(#07020f00,#07020fe0 80px)!important;pointer-events:auto}
+
+@media(min-width:900px) and (min-aspect-ratio:1/1){
+  .vivo .fijo{justify-content:center}
+  .vivo .turnos,.vivo #inicio h1,.vivo #final .fijo>*{max-width:46vw}
+  .vivo .tema{bottom:auto;top:50%;translate:0 -50%;max-width:46vw}
+  .vivo .turnos{align-items:center}
+  h3{font-size:clamp(44px,5vw,92px)}h1,.vivo #entrenadores .tema,h2{font-size:clamp(44px,5.2vw,96px)}
+  .vivo #inicio .fijo{justify-content:flex-end}.vivo #final .fijo{justify-content:flex-end}.vivo #final .fijo>*{max-width:none}
+  .vivo .turno p,.vivo #entrenadores .turno p{font-size:clamp(19px,1.7vw,30px)}.vivo #historia p{font-size:clamp(24px,2.5vw,46px)}.vivo .tema,.vivo #entrenadores .tema{font-size:clamp(44px,5.2vw,96px)}
+  .vivo .nota{bottom:24px}.vivo .peso{max-width:33vw}
+  #detalles{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}#detalles p+p{margin:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
