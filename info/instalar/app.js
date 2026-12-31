@@ -83,6 +83,17 @@ async function viva() {
   addEventListener('touchmove', (e) => E.toca(e.touches[0].clientX, e.touches[0].clientY, 1), { passive: true });
   // con ahorro de batería, iPhone solo deja correr los videos después de un toque
   addEventListener('touchend', () => E.despierta(), { passive: true });
+  // «Instalar» y el logo llevan de un extremo al otro: un parpadeo, cae cerca del destino y lo que falta lo recorre suave
+  let saltando = false;
+  const lleva = (e) => {
+    const a = e.currentTarget, id = a.getAttribute('href'); if (id[0] !== '#' || e.metaKey || e.ctrlKey) return; // ya abierto, es un enlace normal
+    e.preventDefault(); if (saltando) return; const zona = $(id), meta = () => zona.getBoundingClientRect().top + scrollY, falta = meta() - scrollY;
+    const llega = () => { scrollTo({ top: meta(), behavior: 'smooth' }); if (id === '#cuenta') { zona.focus({ preventScroll: true }); $$('.reloj b').forEach((b) => { b.classList.remove('gira'); void b.offsetWidth; b.classList.add('gira'); }); } };
+    if (Math.abs(falta) < H * 1.5) return llega();
+    saltando = true; raiz.classList.add('salto');
+    setTimeout(() => { y = real = cl(meta() - Math.sign(falta) * H * .9, 0, 1e7); scrollTo({ top: y, behavior: 'instant' }); requestAnimationFrame(() => { raiz.classList.remove('salto'); saltando = false; llega(); }); }, 210);
+  };
+  $('#atajo')?.addEventListener('click', lleva); marca.addEventListener('click', lleva);
   mide(); y = scrollY; anda();
 }
 

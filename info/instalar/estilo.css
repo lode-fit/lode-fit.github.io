@@ -17,6 +17,14 @@ a{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:6px}
 #lienzo,.marca{display:none}
 
+/* botón fijo: siempre a la mano, arriba a la derecha */
+.atajo{position:fixed;z-index:6;top:16px;right:var(--lado);display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:20px;background:#fff;color:#2a0b6e;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 4px 22px #0006;transition:transform .3s var(--sale)}
+.atajo::after{content:"";position:absolute;inset:-6px}.atajo:active{transform:scale(.94)}
+.cargando .atajo[href^="#"]{visibility:hidden}  /* mientras carga no hay a dónde bajar; ya abierto, se ve desde el primer momento */
+#cuenta:focus{outline:0}
+/* el salto largo se hace con un parpadeo oscuro en vez de cruzar toda la historia */
+#lienzo,main{transition:opacity .2s}.salto #lienzo,.salto main{opacity:0}
+
 /* ---------- versión plana ---------- */
 section{padding:64px var(--lado)}
 #inicio{background:linear-gradient(160deg,#0a1a6b,#000 45%,#4a0612)}

@@ -17,7 +17,7 @@
 <link rel="preload" href="titulos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texto.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="three.js"><link rel="modulepreload" href="escena.js?v=2"><link rel="modulepreload" href="letras.js">
-<link rel="stylesheet" href="estilo.css?v=2">
+<link rel="stylesheet" href="estilo.css?v=3">
 <script>
 /* Mientras llega la escena solo se ve la portada: así la página no cambia de largo bajo el dedo. Si tarda demasiado, sigue la versión plana. */
 (function (h) {
@@ -32,6 +32,7 @@
 <body>
 <canvas id="lienzo" aria-hidden="true"></canvas>
 <a class="marca" href="#inicio" aria-label="Lode, volver al inicio"><img src="logo-letras-o.webp" width="605" height="202" alt=""></a>
+<a class="atajo" id="atajo" href="#cuenta" aria-label="Instalar Lode: ir a la cuenta regresiva">Instalar</a>
 
 <main>
 <section class="cap" id="inicio">
@@ -105,7 +106,7 @@
   <p>El creador agradece tus críticas constructivas y recomendaciones, ya que la app sigue en constante mejora.</p>
 </section>
 
-<section id="cuenta">
+<section id="cuenta" tabindex="-1" aria-label="Instalar Lode">
   <h2>Lode sale en</h2>
   <div class="reloj" role="timer" hidden>
     <span><b>0</b> <i>días</i></span><span><b>00</b> <i>horas</i></span><span><b>00</b> <i>minutos</i></span><span><b>00</b> <i>segundos</i></span>
@@ -139,12 +140,14 @@
     zona.classList.add('abierta'); zona.querySelector('h2').textContent = 'Ya puedes instalar Lode'; zona.querySelector('.reloj').hidden = true;
     zona.querySelector('.cuando').textContent = 'Se instala desde tu navegador, en iPhone y Android.';
     boton.href = 'https://lode-fit.github.io/instalar.html'; boton.removeAttribute('aria-disabled'); boton.removeAttribute('role');
+    // el botón de arriba deja de bajar hasta aquí y abre directo la instalación
+    var atajo = document.getElementById('atajo'); atajo.href = boton.href; atajo.setAttribute('aria-label', 'Instalar Lode');
   }
   // al volver de segundo plano se pone al corriente en el momento
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !boton.href) { clearTimeout(t); pinta(); } });
   pinta();
 })();
 </script>
-<script type="module" src="app.js?v=2" onerror="window.lodeSinEscena&&lodeSinEscena()"></script>
+<script type="module" src="app.js?v=3" onerror="window.lodeSinEscena&&lodeSinEscena()"></script>
 </body>
 </html>
