@@ -12,7 +12,7 @@ function plana() { // los videos corren solo mientras se ven
 
 async function viva() {
   const fuentes = Promise.all(['900 60px Titulos', '600 18px Mont'].map((f) => document.fonts.load(f).catch(() => {})));
-  const [{ crearEscena }, { parte, ajusta, mueve }] = await Promise.all([import('./escena.js'), import('./letras.js'), Promise.race([fuentes, new Promise((ok) => setTimeout(ok, 2500))])]);
+  const [{ crearEscena }, { parte, ajusta, mueve }] = await Promise.all([import('./escena.js?v=2'), import('./letras.js'), Promise.race([fuentes, new Promise((ok) => setTimeout(ok, 2500))])]);
   if (window.lodeTarde) throw new Error('la escena llegó tarde'); // la persona ya está leyendo la versión plana
   const raiz = document.documentElement, lienzo = $('#lienzo'), CAPS = ['inicio', 'historia', 'telefono', 'barra', 'entrenadores', 'final'];
   const fotos = $$('#entrenadores img');
@@ -28,7 +28,7 @@ async function viva() {
     const caja = (n) => n.parentNode.clientWidth;
     ['telefono', 'barra'].forEach((id) => turnos[id].forEach(([h]) => ajusta(h, caja(h), Math.min(innerWidth * .2, H * (h.children.length > 1 ? .092 : .125), 170))));
     const f = $('#final .fijo'), cf = getComputedStyle(f); ajusta(h2, f.clientWidth - parseFloat(cf.paddingLeft) * 2, Math.min(innerWidth * .2, H * .15, 210));
-    detalles.forEach((n) => { n._y = n.getBoundingClientRect().top + scrollY; });
+    cuenta._y = cuenta.getBoundingClientRect().top + scrollY; detalles.forEach((n) => { n._y = n.getBoundingClientRect().top + scrollY; });
     const libre = (id) => { const f = $('#' + id + ' .fijo'), pie = parseFloat(getComputedStyle(f).paddingBottom); return H - pie - Math.max(...$$('.turno, .tema', f).map((n) => n.offsetHeight)); };
     E.mide(innerWidth, lienzo.clientHeight || innerHeight, { tel: libre('telefono'), ent: libre('entrenadores') });
   }
@@ -38,7 +38,7 @@ async function viva() {
   /* textos: cada turno vive en un tramo u (0 a 1): sube antes de llegar, se enciende mientras se desliza y se va por arriba */
   const turnos = {}; ['historia', 'telefono', 'barra', 'entrenadores'].forEach((id) => { turnos[id] = $$('#' + id + ' .turno').map((n) => $$('h3,p', n).map(parte)); });
   const temas = { telefono: parte($('#telefono .tema')), entrenadores: parte($('#entrenadores .tema')) }, marca = $('.marca');
-  const h1 = parte($('h1')), h2 = parte($('#final h2')), fecha = parte($('.fecha')), detalles = $$('#detalles p').map(parte);
+  const cuenta = $('#cuenta'), h1 = parte($('h1')), h2 = parte($('#final h2')), fecha = parte($('.fecha')), detalles = $$('#detalles p').map(parte);
   function reparte(id, c, seVa) {
     const l = turnos[id], fin = l.length - 1;
     l.forEach((piezas, j) => { const u = c - j, sale = j === fin && !seVa ? 0 : (u - .77) / .14; piezas.forEach((n, i) => mueve(n, (u + .08 - i * .05) / .28, (u - .07 - i * .1) / (.5 - i * .04), sale)); });
@@ -62,7 +62,7 @@ async function viva() {
     marca.classList.toggle('sale', p.historia > -.09 && p.final < 1.1);
     // cuántas pantallas ha subido cada capítulo desde que soltó: sus piezas suben con su texto
     const sube = {}; sec.forEach((s) => { sube[s.id] = Math.max(0, (y - s.arriba - s.alto + H) / H); });
-    E.pinta(t / 1000, dt, { p, sube, tel, disco, ent, vel: (real - y) / Math.max(1, H) });
+    E.pinta(t / 1000, dt, { p, sube, cierre: cl((y + H - cuenta._y) / H), tel, disco, ent, vel: (real - y) / Math.max(1, H) });
   }
   const anda = () => { if (!raf && visto) { antes = performance.now(); raf = requestAnimationFrame(cuadro); } };
   document.addEventListener('visibilitychange', () => { visto = !document.hidden; if (visto) anda(); else { cancelAnimationFrame(raf); raf = 0; E.calla(); } });

@@ -16,8 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="titulos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texto.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="three.js"><link rel="modulepreload" href="escena.js"><link rel="modulepreload" href="letras.js">
-<link rel="stylesheet" href="estilo.css">
+<link rel="modulepreload" href="three.js"><link rel="modulepreload" href="escena.js?v=2"><link rel="modulepreload" href="letras.js">
+<link rel="stylesheet" href="estilo.css?v=2">
 <script>
 /* Mientras llega la escena solo se ve la portada: así la página no cambia de largo bajo el dedo. Si tarda demasiado, sigue la versión plana. */
 (function (h) {
@@ -96,7 +96,6 @@
   <div class="fijo">
     <h2>iPhone<br>y Android</h2>
     <p class="fecha">A partir del 1 de enero de 2027.</p>
-    <a class="boton" id="instalar" href="https://lode-fit.github.io/instalar.html" hidden>Instalar Lode</a>
   </div>
 </section>
 
@@ -105,12 +104,47 @@
   <p>Una vez instalada, es posible registrar tus entrenamientos sin conexión a internet.</p>
   <p>El creador agradece tus críticas constructivas y recomendaciones, ya que la app sigue en constante mejora.</p>
 </section>
+
+<section id="cuenta">
+  <h2>Lode sale en</h2>
+  <div class="reloj" role="timer" hidden>
+    <span><b>0</b> <i>días</i></span><span><b>00</b> <i>horas</i></span><span><b>00</b> <i>minutos</i></span><span><b>00</b> <i>segundos</i></span>
+  </div>
+  <a class="boton" id="instalar" role="link" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5.500 10h13v10.500h-13z"/></svg>Instalar Lode</a>
+  <p class="cuando">El botón se abre el 1 de enero a las 12 del mediodía, hora de Chihuahua.</p>
+  <noscript><p class="cuando">Desde esa hora, instálala en <a href="https://lode-fit.github.io/instalar.html">lode-fit.github.io/instalar.html</a></p></noscript>
+</section>
 </main>
 
 <script>
-/* El botón de instalar aparece solo desde el 1 de enero de 2027, hora de Chihuahua. */
-document.getElementById('instalar').hidden = Date.now() < Date.parse('2027-01-01T00:00:00-06:00');
+/* Cuenta regresiva: el botón se abre solo el 1 de enero de 2027 a las 12 del mediodía, hora de Chihuahua.
+   Es un instante fijo, así que cuenta bien en cualquier zona horaria. */
+(function () {
+  var ABRE = Date.parse('2027-01-01T12:00:00-06:00'), zona = document.getElementById('cuenta'), boton = document.getElementById('instalar');
+  var celdas = [].slice.call(zona.querySelectorAll('.reloj b')), nombres = [['día', 'días'], ['hora', 'horas'], ['minuto', 'minutos'], ['segundo', 'segundos']], t;
+  zona.querySelector('.reloj').hidden = false;
+  function pinta() {
+    var falta = Math.ceil((ABRE - Date.now()) / 1000);
+    if (falta <= 0) { abre(); return; }
+    [Math.floor(falta / 86400), Math.floor(falta / 3600) % 24, Math.floor(falta / 60) % 60, falta % 60].forEach(function (n, i) {
+      var b = celdas[i], txt = i ? ('0' + n).slice(-2) : String(n);
+      if (!i) b.parentNode.hidden = n === 0;
+      if (b.textContent === txt) return;
+      b.textContent = txt; b.nextElementSibling.textContent = nombres[i][n === 1 ? 0 : 1];
+      b.classList.remove('gira'); void b.offsetWidth; b.classList.add('gira');
+    });
+    t = setTimeout(pinta, 1000 - Date.now() % 1000 + 15);
+  }
+  function abre() {
+    zona.classList.add('abierta'); zona.querySelector('h2').textContent = 'Ya puedes instalar Lode'; zona.querySelector('.reloj').hidden = true;
+    zona.querySelector('.cuando').textContent = 'Se instala desde tu navegador, en iPhone y Android.';
+    boton.href = 'https://lode-fit.github.io/instalar.html'; boton.removeAttribute('aria-disabled'); boton.removeAttribute('role');
+  }
+  // al volver de segundo plano se pone al corriente en el momento
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !boton.href) { clearTimeout(t); pinta(); } });
+  pinta();
+})();
 </script>
-<script type="module" src="app.js" onerror="window.lodeSinEscena&&lodeSinEscena()"></script>
+<script type="module" src="app.js?v=2" onerror="window.lodeSinEscena&&lodeSinEscena()"></script>
 </body>
 </html>

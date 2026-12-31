@@ -208,7 +208,7 @@ vec3 borde(float d){return nace>=1.?vec3(0.):vec3(.30,.5,1.)*(smoothstep(.10,0.,
     toca(x, y, f) { dedo.x = x / wPx * 2 - 1; dedo.y = 1 - y / hPx * 2; dedo.f = Math.max(dedo.f, f); },
     despierta() { const c = clips[activo]; if (c && c.v.paused) c.v.play().catch(() => {}); },
     calla() { clips.forEach((c) => c.v.pause()); activo = -1; },
-    pinta(t, dt, { p, sube, tel: iT, disco, ent, vel }) {
+    pinta(t, dt, { p, sube, cierre, tel: iT, disco, ent, vel }) {
       const ini = sua(p.historia, -.28, 0), quien = p.barra < -.05 ? 'tel' : p.entrenadores < -.12 ? 'bar' : p.final < -.12 ? 'ent' : 'fin';
       encendido = Math.min(1, encendido + dt / 1.1);
       dedo.f *= Math.exp(-dt * 1.7); dedo.lx += ((dedo.f > .02 ? cl(dedo.x, -1, 1) : 0) - dedo.lx) * (1 - Math.exp(-dt * 4)); dedo.ly += ((dedo.f > .02 ? cl(dedo.y, -1, 1) : 0) - dedo.ly) * (1 - Math.exp(-dt * 4));
@@ -217,8 +217,10 @@ vec3 borde(float d){return nace>=1.?vec3(0.):vec3(.30,.5,1.)*(smoothstep(.10,0.,
       const arma = sua(p.historia, .5, 1.12), k = cl((p.historia - .52) / .44), nace = cl((p.historia - .76) / .36), solido = nace >= 1;
       gHelice.position.set(ancha ? W * .2 : .1, ancha ? 0 : mez(-.75, 1.5, ini), mez(1.2, -1.5, ini));
       gHelice.rotation.set(.32, 0, mez(-.62, -1.05, ini)); gHelice.scale.setScalar(ancha ? 1.25 : 1); gHelice.updateMatrixWorld();
-      const c = cuentas.u; c.giro.value = t * .32 + p.historia * 3; c.k.value = k; c.nace.value = nace; c.fuerza.value = dedo.f; c.dedo.value.set(dedo.x, dedo.y); c.t.value = t;
-      cuentas.p.visible = !solido; cuentas.p.scale.setScalar(1);
+      // en la cuenta regresiva regresa la hélice y la página termina donde empezó
+      if (cierre > 0) { gHelice.position.set(ancha ? W * .36 : .1, (ancha ? .9 : 2.5) - (1 - cierre) * 10, -1.2); gHelice.rotation.set(.32, 0, -.95); gHelice.updateMatrixWorld(); }
+      const c = cuentas.u; c.giro.value = t * .32 + p.historia * 3; c.k.value = cierre > 0 ? 0 : k; c.nace.value = cierre > 0 ? 0 : nace; c.fuerza.value = dedo.f; c.dedo.value.set(dedo.x, dedo.y); c.t.value = t;
+      cuentas.p.visible = !solido || cierre > 0; cuentas.p.scale.setScalar(1);
       // el nombre se encoge hacia la esquina, donde queda la marca
       const kn = sua(p.historia, -.28, -.1), an = ancha ? W * .46 : W * .9; nombre.visible = kn < 1;
       nombre.scale.setScalar(mez(an, an * .4, kn) * 1.16); nombre.position.set(ancha ? mez(-W * .2, -W * .4, kn) * 1.1 : mez(0, -W * .26, kn), mez(ancha ? 2.4 : 3.75, 5.2, kn), -3); mLogo.opacity = encendido * (1 - sua(kn, .55, 1));
@@ -248,7 +250,7 @@ vec3 borde(float d){return nace>=1.?vec3(0.):vec3(.30,.5,1.)*(smoothstep(.10,0.,
       let doblez = .006 + cl(puestos / 6) * .012 - salto.y * .06;
       if (fin) {
         // sube al pecho, se detiene, y se empuja sobre la cabeza
-        const f = p.final, sube = sua(f, -.55, .02), empuja = sua(f, .16, .58), prisa = Math.sin(cl((f - .16) / .42) * PI2); barra.visible = f > -.56;
+        const f = p.final, sube = sua(f, -.55, .02), empuja = sua(f, .16, .58), prisa = Math.sin(cl((f - .16) / .42) * PI2); barra.visible = f > -.56 && f < 2.2;
         const s = ancha ? 1.02 : W * 1.0 / 8.1, alto = ancha ? 1.9 : 2.3;
         barra.position.set(0, mez(-7.5, ancha ? -2.2 : -.6, sube) + empuja * (alto - (ancha ? -2.2 : -.6)) + Math.sin(t * 1.3) * .04 + Math.max(0, f - 1) * 11, 0); barra.scale.setScalar(s);
         barra.rotation.set(0, mez(.95, -.62, sua(f, -.4, .95)) + dedo.lx * .2, Math.sin(t * .8) * .012); doblez = .02 + (f < 1 ? prisa * .03 : 0) + Math.sin(t * 2.6) * .0015;
@@ -262,7 +264,7 @@ vec3 borde(float d){return nace>=1.?vec3(0.):vec3(.30,.5,1.)*(smoothstep(.10,0.,
       lados.forEach(({ s, g }) => { const x = 2.25; g.position.set(s * x, -doblez * x * x, 0); g.rotation.z = -s * Math.atan(2 * doblez * x); });
 
       /* luz de cada capítulo */
-      const pal = quien === 'fin' ? PAL.fin : quien === 'ent' ? PAL.ent : quien === 'bar' ? PAL.d[cl(Math.floor(disco), 0, 5)] : ver >= 0 && p.telefono > -.2 ? PAL.v[cl(ver, 0, 3)] : PAL.inicio;
+      const pal = cierre > .35 ? PAL.inicio : quien === 'fin' ? PAL.fin : quien === 'ent' ? PAL.ent : quien === 'bar' ? PAL.d[cl(Math.floor(disco), 0, 5)] : ver >= 0 && p.telefono > -.2 ? PAL.v[cl(ver, 0, 3)] : PAL.inicio;
       const kc = 1 - Math.exp(-dt * 3.4); luces.forEach((l, i) => l.lerp(meta[i].set(pal[i]), kc));
       uf.c1.value.copy(luces[0]); uf.c2.value.copy(luces[1]); uf.c3.value.copy(luces[2]); l1.color.copy(luces[0]); l2.color.copy(luces[1]);
       uf.t.value = t; uf.y.value = scrollY / Math.max(1, hPx); uf.vel.value += (cl(vel, -.4, .4) - uf.vel.value) * (1 - Math.exp(-dt * 8)); uf.golpe.value = salto.golpe; uf.foco.value.set(ancha ? .7 : .5, ancha ? .5 : .64);
