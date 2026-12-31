@@ -67,7 +67,7 @@ p{max-width:58ch}
 .vivo section{padding:0;background:none!important}
 .vivo .cap{position:relative}
 .vivo .fijo{position:sticky;top:0;height:100vh;height:100svh;padding:0 var(--lado) clamp(28px,5svh,56px);display:flex;flex-direction:column;justify-content:flex-end}
-.vivo #inicio{height:115svh}.vivo #historia{height:500svh}.vivo #telefono{height:640svh}.vivo #barra{height:580svh}.vivo #entrenadores{height:420svh}.vivo #final{height:230svh}
+.vivo #inicio{height:115svh}.vivo #historia{height:500svh}.vivo #telefono{height:640svh}.vivo #barra{height:670svh}.vivo #entrenadores{height:420svh}.vivo #final{height:230svh}
 .vivo .logo{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .vivo .marca{display:block;position:fixed;z-index:5;left:var(--lado);top:18px;padding:8px 0;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .4s,transform .5s var(--sale),visibility .4s}
 .vivo .marca.sale{opacity:1;visibility:visible;transform:none}.marca img{width:92px;height:auto}
@@ -101,6 +101,6 @@ p{max-width:58ch}
   .vivo #inicio .fijo{justify-content:flex-end}.vivo #final .fijo{justify-content:flex-end}.vivo #final .fijo>*{max-width:none}
   .vivo .turno p,.vivo #entrenadores .turno p{font-size:clamp(19px,1.7vw,30px)}.vivo #historia p{font-size:clamp(24px,2.5vw,46px)}.vivo .tema,.vivo #entrenadores .tema{font-size:clamp(44px,5.2vw,96px)}
   .vivo .nota{bottom:24px}.vivo .peso{max-width:33vw}
-  #detalles{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}#detalles p+p{margin:0}
+  #detalles{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 48px}#detalles p+p{margin:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

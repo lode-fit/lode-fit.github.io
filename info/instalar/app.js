@@ -12,7 +12,7 @@ function plana() { // los videos corren solo mientras se ven
 
 async function viva() {
   const fuentes = Promise.all(['900 60px Titulos', '600 18px Mont'].map((f) => document.fonts.load(f).catch(() => {})));
-  const [{ crearEscena }, { parte, ajusta, mueve }] = await Promise.all([import('./escena.js?v=2'), import('./letras.js'), Promise.race([fuentes, new Promise((ok) => setTimeout(ok, 2500))])]);
+  const [{ crearEscena }, { parte, ajusta, mueve }] = await Promise.all([import('./escena.js?v=3'), import('./letras.js'), Promise.race([fuentes, new Promise((ok) => setTimeout(ok, 2500))])]);
   if (window.lodeTarde) throw new Error('la escena llegó tarde'); // la persona ya está leyendo la versión plana
   const raiz = document.documentElement, lienzo = $('#lienzo'), CAPS = ['inicio', 'historia', 'telefono', 'barra', 'entrenadores', 'final'];
   const fotos = $$('#entrenadores img');
@@ -50,9 +50,9 @@ async function viva() {
     real = scrollY; y += (real - y) * (1 - Math.exp(-dt * 11)); if (Math.abs(real - y) < .3) y = real;
     const p = {}; CAPS.forEach((id, i) => { p[id] = paso(i); });
     // cada capítulo se mide en tramos: el teléfono y los entrenadores empiezan con su título (tramo negativo)
-    const tel = cl(p.telefono, 0, 1) * 4.75 - .75, disco = cl(p.barra, 0, 1) * 6.3 - .3, ent = cl(p.entrenadores, 0, 1) * 2.7 - .7;
+    const tel = cl(p.telefono, 0, 1) * 4.75 - .75, disco = cl(p.barra, 0, 1) * 7.3 - .3, ent = cl(p.entrenadores, 0, 1) * 2.7 - .7;
     reparte('historia', p.historia * 3.2 + .1, true);   // el tercer tramo queda sin texto: ahí nace el teléfono
-    reparte('telefono', tel); reparte('barra', p.barra < 0 ? p.barra * 6 - .3 : disco); reparte('entrenadores', ent);
+    reparte('telefono', tel); reparte('barra', p.barra < 0 ? p.barra * 7 - .3 : disco); reparte('entrenadores', ent);
     mueve(temas.telefono, (p.telefono + .08) / .1, (tel + .74) / .32, (tel + .36) / .2);
     mueve(temas.entrenadores, (p.entrenadores + .12) / .14, (ent + .68) / .3, (ent + .34) / .18);
     nacio += dt; mueve(h1, nacio / .95, (nacio - .5) / 1.1);

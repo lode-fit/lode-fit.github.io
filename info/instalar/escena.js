@@ -180,10 +180,10 @@ vec3 borde(float d){return nace>=1.?vec3(0.):vec3(.30,.5,1.)*(smoothstep(.10,0.,
     const pinta = () => { const x = c.getContext('2d'); x.clearRect(0, 0, 768, 768); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 112px Titulos, sans-serif';
       for (const base of [0, Math.PI]) [...'LODE'].forEach((l, i) => { x.save(); x.translate(384, 384); x.rotate(base + (i - 1.5) * .37); x.translate(0, -262); x.fillText(l, 0, 0); x.restore(); }); t.needsUpdate = true; };
     pinta(); document.fonts.load('900 112px Titulos', 'LODE').then(pinta).catch(() => {}); return t; })();
-  const DISCOS = [[1.62, .3, '#0826d8'], [1.62, .3, '#c00418'], [1.62, .3, '#3c08ae'], [1.36, .26, '#e0086e'], [1.1, .24, '#07080c'], [.84, .2, '#c9cedb']];
+  const DISCOS = [[1.62, .3, '#0826d8'], [1.62, .3, '#c00418'], [1.62, .3, '#3c08ae'], [1.36, .26, '#e0086e'], [1.1, .24, '#07080c'], [.84, .2, '#c9cedb'], [.64, .18, '#0826d8']];
   let sitio = .24;
   DISCOS.forEach(([R, g, color], j) => {
-    const h = g / 2, perfil = [[.17, -h], [.4, -h], [.46, -h * .5], [R - .3, -h * .5], [R - .22, -h], [R - .05, -h], [R, -h * .7], [R, h * .7], [R - .05, h], [R - .22, h], [R - .3, h * .5], [.46, h * .5], [.4, h], [.17, h]].map(([a, b]) => new T.Vector2(a, b));
+    const h = g / 2, perfil = [[.17, -h], [.4, -h], [.46, -h * .5], [R - .3, -h * .5], [R - .22, -h], [R - .05, -h], [R, -h * .7], [R, h * .7], [R - .05, h], [R - .22, h], [R - .3, h * .5], [.46, h * .5], [.4, h], [.17, h]].map(([a, b]) => new T.Vector2(R < .8 ? Math.max(a, a > .4 ? .47 : a) : a, b));
     const geo = new T.LatheGeometry(perfil, 72); geo.rotateZ(-Math.PI / 2); geo.computeVertexNormals();
     const mat = new T.MeshPhysicalMaterial({ color, roughness: .5, metalness: 0, clearcoat: .55, clearcoatRoughness: .22, envMapIntensity: .55, side: T.DoubleSide }), aro = cil(.4, g + .02, acero);
     const mR = new T.MeshBasicMaterial({ map: rotulo, transparent: true, depthWrite: false, color: j === 5 ? '#0b1030' : '#fff', polygonOffset: true, polygonOffsetFactor: -2 });
@@ -195,7 +195,7 @@ vec3 borde(float d){return nace>=1.?vec3(0.):vec3(.30,.5,1.)*(smoothstep(.10,0.,
 
   /* ---------- estado ---------- */
   const luces = [new T.Color(AZUL), new T.Color(ROJO), new T.Color('#2a10a0')], meta = luces.map((c) => c.clone());
-  const PAL = { inicio: [AZUL, ROJO, '#2a10a0'], v: [[AZUL, VIOLETA, '#1230c0'], [MAGENTA, VIOLETA, AZUL], [ROJO, '#1d2dff', '#b00a1e'], [VIOLETA, MAGENTA, AZUL]], d: [[AZUL, '#0a1a7a', '#1030d0'], [ROJO, '#5a0410', '#c00a20'], [VIOLETA, '#1d2dff', '#5a16d6'], [MAGENTA, '#5a16d6', '#d0127a'], [AZUL, ROJO, '#1a1a40'], ['#9fb4ff', AZUL, '#3040a0']], ent: [ROJO, '#8a0a4a', '#c00a20'], fin: [VIOLETA, MAGENTA, AZUL] };
+  const PAL = { inicio: [AZUL, ROJO, '#2a10a0'], v: [[AZUL, VIOLETA, '#1230c0'], [MAGENTA, VIOLETA, AZUL], [ROJO, '#1d2dff', '#b00a1e'], [VIOLETA, MAGENTA, AZUL]], d: [[AZUL, '#0a1a7a', '#1030d0'], [ROJO, '#5a0410', '#c00a20'], [VIOLETA, '#1d2dff', '#5a16d6'], [MAGENTA, '#5a16d6', '#d0127a'], [AZUL, ROJO, '#1a1a40'], ['#9fb4ff', AZUL, '#3040a0'], [AZUL, VIOLETA, '#1030d0']], ent: [ROJO, '#8a0a4a', '#c00a20'], fin: [VIOLETA, MAGENTA, AZUL] };
   const dedo = { x: 9, y: 9, f: 0, lx: 0, ly: 0 }, salto = { y: 0, v: 0, golpe: 0, n: 0 };
   let hueco = [{ y: 1.3, e: .98 }, { y: 1.3, e: .98 }], lento = 0, cuantos = 0, encendido = 0;
   const aplicaDpr = () => { r.setPixelRatio(dpr); r.setSize(wPx, hPx, false); cuentas.u.px.value = hPx * dpr * 1.866; };
@@ -247,7 +247,7 @@ vec3 borde(float d){return nace>=1.?vec3(0.):vec3(.30,.5,1.)*(smoothstep(.10,0.,
       discos.forEach((o) => { const q = cl((puestos - o.j + .3) / .5), e = sale(q); o.d.visible = q > 0; o.d.position.x = o.s * (o.x + (1 - e) * (1 - e * .2) * 6.5); o.d.rotation.x = (1 - e) * 7 + o.j * .35; if (q >= .93) sentados = Math.max(sentados, o.j + 1); });
       if (sentados > salto.n && !fin) { salto.v = -3.4 - sentados * .25; salto.golpe = 1; } salto.n = sentados;
       salto.v += (-salto.y * 190 - salto.v * 11) * dt; salto.y += salto.v * dt; salto.golpe *= Math.exp(-dt * 5);
-      let doblez = .006 + cl(puestos / 6) * .012 - salto.y * .06;
+      let doblez = .006 + cl(puestos / 7) * .012 - salto.y * .06;
       if (fin) {
         // sube al pecho, se detiene, y se empuja sobre la cabeza
         const f = p.final, sube = sua(f, -.55, .02), empuja = sua(f, .16, .58), prisa = Math.sin(cl((f - .16) / .42) * PI2); barra.visible = f > -.56 && f < 2.2;
@@ -255,7 +255,7 @@ vec3 borde(float d){return nace>=1.?vec3(0.):vec3(.30,.5,1.)*(smoothstep(.10,0.,
         barra.position.set(0, mez(-7.5, ancha ? -2.2 : -.6, sube) + empuja * (alto - (ancha ? -2.2 : -.6)) + Math.sin(t * 1.3) * .04 + Math.max(0, f - 1) * 11, 0); barra.scale.setScalar(s);
         barra.rotation.set(0, mez(.95, -.62, sua(f, -.4, .95)) + dedo.lx * .2, Math.sin(t * .8) * .012); doblez = .02 + (f < 1 ? prisa * .03 : 0) + Math.sin(t * 2.6) * .0015;
       } else {
-        const llega = sua(p.barra, -.19, .03), va = sua(p.entrenadores, -.31, -.03), ang = mez(-1.18, ancha ? -1.02 : -.8, cl(disco / 6)) + dedo.lx * .16; barra.visible = llega > .001 && va < .999;
+        const llega = sua(p.barra, -.19, .03), va = sua(p.entrenadores, -.31, -.03), ang = mez(-1.18, ancha ? -1.02 : -.8, cl(disco / 7)) + dedo.lx * .16; barra.visible = llega > .001 && va < .999;
         const s = ancha ? 1.25 : 1.02 * Math.min(1, W / 4.4), cx = 3.1 * s; // el lado cercano queda al centro
         barra.scale.setScalar(s); barra.rotation.set(.1 - dedo.ly * .08, ang, -.05);
         barra.position.set((ancha ? W * .27 : .12) - Math.cos(ang) * cx - va * W, (ancha ? .1 : 1.75) - (1 - llega) * 8 + salto.y * .5 + sube.barra * 10 + va * 1.5, Math.sin(ang) * cx + .3 + va * 2);
@@ -264,7 +264,7 @@ vec3 borde(float d){return nace>=1.?vec3(0.):vec3(.30,.5,1.)*(smoothstep(.10,0.,
       lados.forEach(({ s, g }) => { const x = 2.25; g.position.set(s * x, -doblez * x * x, 0); g.rotation.z = -s * Math.atan(2 * doblez * x); });
 
       /* luz de cada capítulo */
-      const pal = cierre > .35 ? PAL.inicio : quien === 'fin' ? PAL.fin : quien === 'ent' ? PAL.ent : quien === 'bar' ? PAL.d[cl(Math.floor(disco), 0, 5)] : ver >= 0 && p.telefono > -.2 ? PAL.v[cl(ver, 0, 3)] : PAL.inicio;
+      const pal = cierre > .35 ? PAL.inicio : quien === 'fin' ? PAL.fin : quien === 'ent' ? PAL.ent : quien === 'bar' ? PAL.d[cl(Math.floor(disco), 0, 6)] : ver >= 0 && p.telefono > -.2 ? PAL.v[cl(ver, 0, 3)] : PAL.inicio;
       const kc = 1 - Math.exp(-dt * 3.4); luces.forEach((l, i) => l.lerp(meta[i].set(pal[i]), kc));
       uf.c1.value.copy(luces[0]); uf.c2.value.copy(luces[1]); uf.c3.value.copy(luces[2]); l1.color.copy(luces[0]); l2.color.copy(luces[1]);
       uf.t.value = t; uf.y.value = scrollY / Math.max(1, hPx); uf.vel.value += (cl(vel, -.4, .4) - uf.vel.value) * (1 - Math.exp(-dt * 8)); uf.golpe.value = salto.golpe; uf.foco.value.set(ancha ? .7 : .5, ancha ? .5 : .64);
