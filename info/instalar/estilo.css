@@ -54,6 +54,7 @@ p{max-width:58ch}
 .boton[aria-disabled]{background:#ffffff1f;color:#ffffffc9;box-shadow:inset 0 0 0 2px #ffffff4d;cursor:default}.boton[aria-disabled]:active{transform:none}
 .abierta .boton svg{display:none}.abierta .boton{min-height:66px;padding:0 38px;border-radius:33px;font-size:21px;box-shadow:0 0 46px rgb(var(--brillo)/.65)}
 .cuando{font-weight:600;max-width:34ch}
+.mejora{max-width:34ch;margin-top:-6px;font-size:15px;line-height:1.45;opacity:.78}
 
 /* ---------- mientras carga ---------- */
 .cargando main{height:100vh;height:100svh;overflow:hidden}
